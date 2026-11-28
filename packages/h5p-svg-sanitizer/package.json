@@ -30,7 +30,7 @@
     "dependencies": {
         "@lumieducation/h5p-server": "^10.0.4",
         "dompurify": "^3.2.3",
-        "jsdom": "^30.0.0"
+        "jsdom": "^28.1.0"
     },
     "main": "./build/SvgSanitizer.js",
     "types": "./build/SvgSanitizer.d.ts",
