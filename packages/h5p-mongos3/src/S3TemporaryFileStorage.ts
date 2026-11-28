@@ -114,30 +114,7 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
         log.debug(`Checking if file ${filename} exists in temporary storage.`);
         validateFilename(filename);
 
-        if (!filename) {
-            log.error(`Filename empty!`);
-            return false;
-        }
-
-        // TODO: Reconsider if we should really not check access rights.
-        // (They are currently not checked as the fileExists method is called
-        // to create unique filenames but the interface requires it to silently
-        // return 'false' if there is a access rights validation. This will lead
-        // to problems when determining unique filenames.)
-
-        try {
-            await this.s3.headObject({
-                Bucket: this.options?.s3Bucket,
-                Key: filename
-            });
-        } catch (error) {
-            log.debug(
-                `File "${filename}" does not exist in temporary storage.`
-            );
-            return false;
-        }
-        log.debug(`File "${filename}" does exist in temporary storage.`);
-        return true;
+        return Boolean(await this.headFile(filename));
     }
 
     /**
@@ -153,15 +130,11 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
     ): Promise<IFileStats> {
         validateFilename(filename);
 
-        try {
-            const head = await this.s3.headObject({
-                Bucket: this.options.s3Bucket,
-                Key: filename
-            });
-            return { size: head.ContentLength, birthtime: head.LastModified };
-        } catch (error) {
+        const head = await this.headFile(filename);
+        if (!head) {
             throw new H5pError('file-not-found', {}, 404);
         }
+        return { size: head.ContentLength, birthtime: head.LastModified };
     }
 
     /**
@@ -359,6 +332,27 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
                     `Could not set new lifecycle configuration: ${error.message}`
                 );
             }
+        }
+    }
+
+    private async headFile(filename: string) {
+        if (!filename) {
+            log.error('Filename empty!');
+            return undefined;
+        }
+        try {
+            return await this.s3.headObject({
+                Bucket: this.options.s3Bucket,
+                Key: filename
+            });
+        } catch (error) {
+            const status = error?.$metadata?.httpStatusCode;
+            // S3 can also return 403 for a missing key when the client
+            // cannot list the bucket. Keep inaccessible objects indistinguishable.
+            if (status === 401 || status === 403 || status === 404) {
+                return undefined;
+            }
+            throw new H5pError('s3-temporary-storage:head-error', {}, 500);
         }
     }
 }
