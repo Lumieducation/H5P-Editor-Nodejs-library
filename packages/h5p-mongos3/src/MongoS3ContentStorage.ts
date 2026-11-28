@@ -421,9 +421,10 @@ export default class MongoS3ContentStorage implements IContentStorage {
         log.debug(`Getting metadata for content with id ${contentId}.`);
 
         try {
-            const ret = await this.mongodb.findOne({
-                _id: new ObjectId(contentId)
-            });
+            const ret = await this.mongodb.findOne(
+                { _id: new ObjectId(contentId) },
+                { projection: { metadata: true, _id: false } }
+            );
             return ret.metadata;
         } catch (error) {
             log.error(`Content with id ${contentId} does not exist.`);
@@ -439,9 +440,10 @@ export default class MongoS3ContentStorage implements IContentStorage {
         log.debug(`Getting parameters for content with id ${contentId}.`);
 
         try {
-            const ret = await this.mongodb.findOne({
-                _id: new ObjectId(contentId)
-            });
+            const ret = await this.mongodb.findOne(
+                { _id: new ObjectId(contentId) },
+                { projection: { parameters: true, _id: false } }
+            );
             return ret.parameters;
         } catch (error) {
             log.error(`ContentId ${contentId} does not exist.`);

@@ -137,11 +137,18 @@ describe('MongoS3ContentStorage', () => {
         );
         expect(contentId).toBeDefined();
 
+        const reads = vi.spyOn(mongoCollection, 'findOne');
         const retrievedMetadata = await storage.getMetadata(contentId);
-        expect(retrievedMetadata).toMatchObject(stubMetadata);
+        expect(retrievedMetadata).toEqual(stubMetadata);
+        await expect(reads.mock.results[0].value).resolves.toEqual({
+            metadata: stubMetadata
+        });
 
         const retrievedParameters = await storage.getParameters(contentId);
-        expect(retrievedParameters).toMatchObject(stubParameters);
+        expect(retrievedParameters).toEqual(stubParameters);
+        await expect(reads.mock.results[1].value).resolves.toEqual({
+            parameters: stubParameters
+        });
     });
 
     it('updates content objects', async () => {
