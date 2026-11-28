@@ -1,6 +1,8 @@
 import Ajv, { ValidateFunction } from 'ajv';
 import ajvKeywords from 'ajv-keywords';
+import { close, open } from 'fs';
 import * as path from 'path';
+import { promisify } from 'util';
 import * as yauzl from 'yauzl-promise';
 import { getAllFiles } from './helpers/getAllFiles';
 import { readdir, readFile } from 'fs/promises';
@@ -18,6 +20,8 @@ import LibraryManager from './LibraryManager';
 import LibraryName from './LibraryName';
 
 const log = new Logger('PackageValidator');
+const openFile = promisify(open);
+const closeFile = promisify(close);
 
 /**
  * Performs checks if uploaded H5P packages or those from the H5P Hub are valid.
@@ -101,17 +105,30 @@ export default class PackageValidator {
     /**
      * Opens the zip archive.
      * @param file Path to file to open
-     * @returns Zip archive object or undefined if zip file cannot be opened.
+     * @returns An archive that owns the file descriptor until closed.
      */
     private static async openZipArchive(file: string): Promise<yauzl.ZipFile> {
+        let fd: number;
         try {
             log.debug(`opening zip archive ${file}`);
-            // we await the promise here because we want to catch the error and
-            // return undefined
-            return await yauzl.open(file);
-        } catch (ignored) {
-            log.error(`zip file ${file} could not be opened: ${ignored}`);
-            return undefined;
+            fd = await openFile(file, 'r');
+            return await yauzl.fromFd(fd);
+        } catch (cause) {
+            // There is no archive to close if initialization failed.
+            if (fd !== undefined) {
+                await closeFile(fd);
+            }
+            log.error(`zip file ${file} could not be opened: ${cause}`);
+            const error =
+                typeof (cause as NodeJS.ErrnoException).errno === 'number'
+                    ? new H5pError('package-file-unavailable', {}, 500)
+                    : new H5pError('unable-to-unzip', {}, 400);
+            Object.defineProperty(error, 'cause', {
+                value: cause,
+                configurable: true,
+                writable: true
+            });
+            throw error;
         }
     }
 
@@ -119,19 +136,15 @@ export default class PackageValidator {
         log.debug(`validating file sizes in ${h5pFile}`);
 
         const zipArchive = await PackageValidator.openZipArchive(h5pFile);
-        if (!zipArchive) {
-            log.error(`zip archive not valid`);
-            throw new H5pError('unable-to-unzip', {}, 400);
+        try {
+            return await new ValidatorBuilder()
+                .addRule(this.fileSizeMustBeWithinLimits)
+                .addRule(throwErrorsNowRule)
+                .addRule(this.returnTrue)
+                .validate(await zipArchive.readEntries(), '');
+        } finally {
+            await zipArchive.close();
         }
-
-        const result = await new ValidatorBuilder()
-            .addRule(this.fileSizeMustBeWithinLimits)
-            .addRule(throwErrorsNowRule)
-            .addRule(this.returnTrue)
-            .validate(await zipArchive.readEntries(), '');
-
-        await zipArchive.close();
-        return result;
     }
 
     /**
