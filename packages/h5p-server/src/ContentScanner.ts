@@ -22,6 +22,11 @@ export type ScanCallback = (
     parentParams: any
 ) => boolean;
 
+interface ScanContext {
+    callback: ScanCallback;
+    semanticsCache: Map<string, ISemanticsEntry[]>;
+}
+
 /**
  * Scans the content parameters (= content.json) of a piece of content and calls
  * a callback for each element in the semantic tree. This includes all nested
@@ -56,17 +61,14 @@ export class ContentScanner {
             )}`
         );
 
-        const mainSemantics =
-            await this.libraryManager.getSemantics(mainLibraryName);
-        await this.walkSemanticsRecursive(
-            mainSemantics,
-            params,
-            '$',
-            callback,
-            {
-                doNotAddNameToJsonPath: false
-            }
+        const scan: ScanContext = { callback, semanticsCache: new Map() };
+        const mainSemantics = await this.libraryManager.getSemantics(
+            mainLibraryName,
+            scan.semanticsCache
         );
+        await this.walkSemanticsRecursive(mainSemantics, params, '$', scan, {
+            doNotAddNameToJsonPath: false
+        });
     }
 
     /**
@@ -76,8 +78,7 @@ export class ContentScanner {
      * content.json)
      * @param parentJsonPath the JSON path of the parent (example: .media.type)
      * @param parentParams the parent params in the params tree
-     * @param callback a function that is executed for this element and for
-     * every child
+     * @param scan the callback and semantics cache for this scan
      * @param doNotAddNameToJsonPath if true, the name of the current element
      * will not appended to the JSON path This is the case when a group contains
      * only one element. Then the child's name is omitted in the parameters.
@@ -87,7 +88,7 @@ export class ContentScanner {
         elementParams: any,
         parentJsonPath: string,
         parentParams: any,
-        callback: ScanCallback,
+        scan: ScanContext,
         options: {
             doNotAddNameToJsonPath: boolean;
         } = {
@@ -132,7 +133,7 @@ export class ContentScanner {
                     ? parentJsonPath
                     : `${parentJsonPath}.${elementSemantics.name}`,
                 parentParams,
-                callback,
+                scan,
                 {
                     // We have already added the parent's name to the JSON path,
                     // so we don't want the child to add its name.
@@ -143,7 +144,7 @@ export class ContentScanner {
         }
 
         if (
-            callback(
+            scan.callback(
                 elementSemantics,
                 elementParams,
                 currentJsonPath,
@@ -168,13 +169,15 @@ export class ContentScanner {
                         useWhitespace: true
                     }
                 );
-                const subSemantics =
-                    await this.libraryManager.getSemantics(subLibraryName);
+                const subSemantics = await this.libraryManager.getSemantics(
+                    subLibraryName,
+                    scan.semanticsCache
+                );
                 await this.walkSemanticsRecursive(
                     subSemantics,
                     elementParams.params,
                     `${currentJsonPath}.params`,
-                    callback,
+                    scan,
                     { doNotAddNameToJsonPath: false }
                 );
                 break;
@@ -188,7 +191,7 @@ export class ContentScanner {
                         elementParams[groupElement.name],
                         currentJsonPath,
                         elementParams,
-                        callback,
+                        scan,
                         { doNotAddNameToJsonPath: false }
                     );
                 }
@@ -203,7 +206,7 @@ export class ContentScanner {
                         listElement,
                         `${currentJsonPath}[${counter}]`,
                         elementParams,
-                        callback,
+                        scan,
                         {
                             // We don't want the field name of a list to be
                             // added to the JSON path.
@@ -224,13 +227,13 @@ export class ContentScanner {
      * @param semantics the semantic structure of a library
      * @param params the parameter object for the content
      * @param parentJsonPath the path of the parent
-     * @param callback the callback to execute for every element in the tree
+     * @param scan the callback and semantics cache for this scan
      */
     private async walkSemanticsRecursive(
         semantics: ISemanticsEntry[],
         params: any,
         parentJsonPath: string,
-        callback: ScanCallback,
+        scan: ScanContext,
         options: {
             doNotAddNameToJsonPath: boolean;
         } = {
@@ -243,7 +246,7 @@ export class ContentScanner {
                 params[semanticEntry.name],
                 parentJsonPath,
                 params,
-                callback,
+                scan,
                 options
             );
         }
