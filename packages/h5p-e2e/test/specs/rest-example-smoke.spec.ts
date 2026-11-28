@@ -1,6 +1,22 @@
 import { test, expect, seedRestExampleLibrary } from '../fixtures';
 import RestExampleAppPage from '../pages/RestExampleAppPage';
 
+test('shows a load error when the editor endpoint returns a null model', async ({
+    page
+}) => {
+    const app = new RestExampleAppPage(page);
+    await page.route('**/h5p/*/edit', (route) =>
+        route.fulfill({ contentType: 'application/json', body: 'null' })
+    );
+    await app.goto();
+    await app.loginAs('Teacher 1');
+    await app.createNewContent();
+
+    await expect(app.newContentItem().locator('h5p-editor')).toContainText(
+        'Error loading H5P content from server: No editor model was returned.'
+    );
+});
+
 /**
  * Smoke-tests `packages/h5p-rest-example-server` +
  * `packages/h5p-rest-example-client`. This is deliberately a shallow smoke
