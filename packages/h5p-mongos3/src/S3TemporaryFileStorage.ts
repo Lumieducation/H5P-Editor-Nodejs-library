@@ -1,6 +1,6 @@
 import { Readable } from 'stream';
 import { Upload } from '@aws-sdk/lib-storage';
-import { ObjectCannedACL, S3 } from '@aws-sdk/client-s3';
+import { NoSuchKey, ObjectCannedACL, S3 } from '@aws-sdk/client-s3';
 import { ReadStream } from 'fs';
 
 import {
@@ -167,10 +167,8 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
     /**
      * Returns a readable for a file.
      *
-     * Note: Make sure to handle the 'error' event of the Readable! This method
-     * does not check if the file exists in storage to avoid the extra request.
-     * However, this means that there will be an error when piping the Readable
-     * to the response if the file doesn't exist!
+     * A missing S3 object rejects the request with a 404. Callers must also
+     * handle errors emitted by the stream after the download starts.
      * @param filename
      * @param user
      * @param rangeStart (optional) the position in bytes at which the stream should start
@@ -190,16 +188,26 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
             throw new H5pError('s3-temporary-storage:file-not-found', {}, 404);
         }
 
-        return (
-            await this.s3.getObject({
+        try {
+            const response = await this.s3.getObject({
                 Bucket: this.options?.s3Bucket,
                 Key: filename,
                 Range:
                     rangeStart !== undefined && rangeEnd !== undefined
                         ? `bytes=${rangeStart}-${rangeEnd}`
                         : undefined
-            })
-        ).Body as Readable;
+            });
+            return response.Body as Readable;
+        } catch (error) {
+            if (error instanceof NoSuchKey) {
+                throw new H5pError(
+                    's3-temporary-storage:file-not-found',
+                    {},
+                    404
+                );
+            }
+            throw error;
+        }
     }
 
     /**

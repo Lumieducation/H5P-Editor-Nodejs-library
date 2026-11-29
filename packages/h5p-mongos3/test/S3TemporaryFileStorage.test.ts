@@ -84,6 +84,37 @@ describe('S3TemporaryFileStorage', () => {
         expect(onFinish1).toHaveBeenCalled();
     });
 
+    it('reports a missing file when it is deleted after its metadata is read', async () => {
+        const filename = 'sample.jpg';
+        await storage.saveFile(
+            filename,
+            createReadStream(stubImagePath),
+            stubUser,
+            new Date()
+        );
+        await expect(storage.getFileStats(filename, stubUser)).resolves.toEqual(
+            expect.objectContaining({ size: (await stat(stubImagePath)).size })
+        );
+        await storage.deleteFile(filename, stubUser.id);
+
+        await expect(
+            storage.getFileStream(filename, stubUser)
+        ).rejects.toMatchObject({
+            httpStatusCode: 404,
+            errorId: 's3-temporary-storage:file-not-found'
+        });
+    });
+
+    it('preserves the storage error when the bucket is missing', async () => {
+        await s3.deleteBucket({ Bucket: bucketName });
+
+        await expect(
+            storage.getFileStream('sample.jpg', stubUser)
+        ).rejects.toMatchObject({
+            name: 'NoSuchBucket'
+        });
+    });
+
     it('returns the requested byte ranges of a file', async () => {
         const filename = 'testfile1.jpg';
         await storage.saveFile(
