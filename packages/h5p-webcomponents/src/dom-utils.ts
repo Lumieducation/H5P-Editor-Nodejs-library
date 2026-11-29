@@ -22,7 +22,8 @@ const lock = new AsyncLock();
 /**
  * Adds JavaScript file references to the DOM of the target element. If the
  * script was already added to the target element, it is not added a second
- * time. Makes sure the scripts are loaded in the order of the list.
+ * time. Scripts execute in list order. Retrying a failed fetch is safe, but
+ * reusing a script that may have run without a dependency requires a reload.
  * @param scripts a list URLS to JavaScript files
  * @param target the element to which the scripts should be added.
  * @returns ignore the return value
@@ -41,37 +42,50 @@ export async function addScripts(
     // should be.
     const release = await lock.acquireAsync();
     try {
-        const existingScripts = Array.from(
-            target.getElementsByTagName('script')
-        ).map((el) => el.dataset.h5pSrc);
-        await Promise.all(
-            scripts.map((scriptUrl) => {
-                // Only add scripts once
-                if (
-                    existingScripts.some(
-                        (existingSrc) => existingSrc === scriptUrl
-                    )
-                ) {
-                    return Promise.resolve();
-                }
-                const scriptTag = document.createElement('script');
-                scriptTag.src = scriptUrl;
-                // We store the original src used by H5P as the protocol and
-                // hostname are part of the src attribute.
-                scriptTag.dataset.h5pSrc = scriptUrl;
-                scriptTag.async = false;
-                scriptTag.defer = true;
-                const promise = new Promise<void>((res, rej) => {
-                    scriptTag.onload = (): void => {
-                        res();
-                    };
-                    scriptTag.onerror = rej;
-                });
+        const missing = new Set(scripts);
+        for (const tag of Array.from(target.getElementsByTagName('script'))) {
+            if (!missing.has(tag.dataset.h5pSrc)) {
+                continue;
+            }
+            if (tag.dataset.h5pRequiresReload) {
+                throw new Error(
+                    'An H5P script may have run without a dependency. Reload the page to load the scripts in order.'
+                );
+            }
+            missing.delete(tag.dataset.h5pSrc);
+        }
 
-                target.appendChild(scriptTag);
-                return promise;
-            })
+        const tags = Array.from(missing, (url) => {
+            const tag = document.createElement('script');
+            tag.src = url;
+            // Keep the original URL; tag.src resolves relative URLs.
+            tag.dataset.h5pSrc = url;
+            tag.async = false;
+            tag.defer = true;
+            return tag;
+        });
+
+        const loads = tags.map(
+            (tag, index) =>
+                new Promise<void>((resolve, reject) => {
+                    tag.onload = () => {
+                        tag.onerror = null;
+                        resolve();
+                    };
+                    tag.onerror = (event) => {
+                        // A failed fetch never executed and can be retried.
+                        tag.remove();
+                        // Later scripts may still execute after the error.
+                        // Replaying them could register their globals twice.
+                        for (const later of tags.slice(index + 1)) {
+                            later.dataset.h5pRequiresReload = 'true';
+                        }
+                        reject(event);
+                    };
+                    target.appendChild(tag);
+                })
         );
+        await Promise.all(loads);
     } finally {
         release();
     }
