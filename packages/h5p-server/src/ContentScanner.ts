@@ -56,9 +56,14 @@ export class ContentScanner {
             )}`
         );
 
-        const mainSemantics =
-            await this.libraryManager.getSemantics(mainLibraryName);
-        await this.walkSemanticsRecursive(
+        const rawCache = new Map<string, ISemanticsEntry[]>();
+        const semantics = {
+            getSemantics: (library: ILibraryName) =>
+                this.libraryManager.getSemantics(library, rawCache)
+        };
+        const mainSemantics = await semantics.getSemantics(mainLibraryName);
+        const walker = new SemanticsWalker(semantics);
+        await walker.walkSemanticsRecursive(
             mainSemantics,
             params,
             '$',
@@ -67,6 +72,40 @@ export class ContentScanner {
                 doNotAddNameToJsonPath: false
             }
         );
+    }
+}
+
+class SemanticsWalker {
+    constructor(private libraryManager: Pick<LibraryManager, 'getSemantics'>) {}
+
+    /**
+     * Walks through all semantic entries in a library semantics.
+     * @param semantics the semantic structure of a library
+     * @param params the parameter object for the content
+     * @param parentJsonPath the path of the parent
+     * @param callback the callback to execute for every element in the tree
+     */
+    public async walkSemanticsRecursive(
+        semantics: ISemanticsEntry[],
+        params: any,
+        parentJsonPath: string,
+        callback: ScanCallback,
+        options: {
+            doNotAddNameToJsonPath: boolean;
+        } = {
+            doNotAddNameToJsonPath: false
+        }
+    ): Promise<void> {
+        for (const semanticEntry of semantics) {
+            await this.walkEntryRecursive(
+                semanticEntry,
+                params[semanticEntry.name],
+                parentJsonPath,
+                params,
+                callback,
+                options
+            );
+        }
     }
 
     /**
@@ -216,36 +255,6 @@ export class ContentScanner {
             }
             default:
                 break;
-        }
-    }
-
-    /**
-     * Walks through all semantic entries in a library semantics.
-     * @param semantics the semantic structure of a library
-     * @param params the parameter object for the content
-     * @param parentJsonPath the path of the parent
-     * @param callback the callback to execute for every element in the tree
-     */
-    private async walkSemanticsRecursive(
-        semantics: ISemanticsEntry[],
-        params: any,
-        parentJsonPath: string,
-        callback: ScanCallback,
-        options: {
-            doNotAddNameToJsonPath: boolean;
-        } = {
-            doNotAddNameToJsonPath: false
-        }
-    ): Promise<void> {
-        for (const semanticEntry of semantics) {
-            await this.walkEntryRecursive(
-                semanticEntry,
-                params[semanticEntry.name],
-                parentJsonPath,
-                params,
-                callback,
-                options
-            );
         }
     }
 }

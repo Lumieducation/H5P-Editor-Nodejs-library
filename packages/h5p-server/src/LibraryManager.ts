@@ -323,18 +323,25 @@ export default class LibraryManager {
     /**
      * Returns the content of semantics.json for the specified library.
      * @param library
+     * @param rawCache optional cache of the stored JSON for one content scan
      * @returns the content of semantics.json
      */
     public async getSemantics(
-        library: ILibraryName
+        library: ILibraryName,
+        rawCache?: Map<string, ISemanticsEntry[]>
     ): Promise<ISemanticsEntry[]> {
-        log.debug(
-            `loading semantics for library ${LibraryName.toUberName(library)}`
-        );
-        const originalSemantics = await this.libraryStorage.getFileAsJson(
-            library,
-            'semantics.json'
-        );
+        const key = LibraryName.toUberName(library);
+        log.debug(`loading semantics for library ${key}`);
+        let stored = rawCache?.get(key);
+        if (!stored) {
+            stored = await this.libraryStorage.getFileAsJson(
+                library,
+                'semantics.json'
+            );
+            rawCache?.set(key, stored);
+        }
+        // Hooks and scan callbacks may mutate the entries for this occurrence.
+        const originalSemantics = rawCache ? structuredClone(stored) : stored;
 
         // We call the hook that allows implementations to alter library
         // semantics;
