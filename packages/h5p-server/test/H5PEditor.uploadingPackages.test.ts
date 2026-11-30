@@ -12,6 +12,11 @@ import { streamToString } from '../src';
 import { ContentMetadata } from '../src/ContentMetadata';
 import { FileSanitizerResult, IFileSanitizer } from '../src/types';
 
+vi.mock('tmp-promise', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('tmp-promise')>();
+    return { ...actual, file: vi.fn(actual.file) };
+});
+
 describe('H5PEditor', () => {
     it('returns metadata and parameters of package uploads', async () => {
         await withDir(
@@ -53,6 +58,33 @@ describe('H5PEditor', () => {
                 });
             },
             { keep: false, unsafeCleanup: true }
+        );
+    });
+
+    it('keeps staging write failures available for server diagnostics', async () => {
+        await withDir(
+            async ({ path: tempDirPath }) => {
+                const { h5pEditor } = createH5PEditor(tempDirPath);
+                const cleanup = vi.fn().mockResolvedValue(undefined);
+                // A directory cannot be opened for writing as a package file.
+                vi.mocked(file).mockResolvedValueOnce({
+                    path: tempDirPath,
+                    fd: undefined,
+                    cleanup
+                });
+                const upload = h5pEditor.uploadPackage(
+                    Buffer.from('test'),
+                    new User()
+                );
+                await expect(upload).rejects.toMatchObject({
+                    errorId: 'upload-package-failed-tmp',
+                    httpStatusCode: 500,
+                    message: 'upload-package-failed-tmp',
+                    cause: { syscall: 'open', path: tempDirPath }
+                });
+                expect(cleanup).toHaveBeenCalledTimes(1);
+            },
+            { unsafeCleanup: true }
         );
     });
 

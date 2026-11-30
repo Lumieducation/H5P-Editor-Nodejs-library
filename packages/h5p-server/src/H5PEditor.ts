@@ -1,11 +1,10 @@
 import Ajv, { ValidateFunction } from 'ajv';
 import ajvKeywords from 'ajv-keywords';
-import { createReadStream, createWriteStream, readFileSync } from 'fs';
+import { createReadStream, readFileSync } from 'fs';
 import { readFile, rm, writeFile } from 'fs/promises';
 import probeImageSize from 'probe-image-size';
 import mimeTypes from 'mime-types';
 import path from 'path';
-import promisepipe from 'promisepipe';
 import { PassThrough, Readable, Writable } from 'stream';
 import { file as createTempFile, FileResult, withFile } from 'tmp-promise';
 
@@ -999,62 +998,45 @@ export default class H5PEditor {
     }> {
         log.info(`uploading package`);
 
-        let returnValues: {
-            installedLibraries: ILibraryInstallResult[];
-            metadata?: IContentMetadata;
-            parameters?: any;
-        };
-
-        let filename: string;
         let tempFile: FileResult;
-
-        // if we received a buffer of the file, we write the file to the local
-        // temporary storage; otherwise we can simply use the path we received
-        // in the parameters
-        if (typeof dataOrPath !== 'string') {
-            tempFile = await createTempFile({ postfix: '.h5p', keep: false });
-            filename = tempFile.path;
-            try {
-                const dataStream = new PassThrough();
-                dataStream.end(dataOrPath);
-                const writeStream = createWriteStream(filename);
-                try {
-                    await promisepipe(dataStream, writeStream);
-                } catch (error) {
-                    throw new H5pError('upload-package-failed-tmp');
-                }
-            } catch (error) {
-                if (tempFile) {
-                    await tempFile.cleanup();
-                }
-                throw error;
-            }
-        } else {
-            filename = dataOrPath;
-        }
-
         try {
+            let filename: string;
+            if (typeof dataOrPath === 'string') {
+                filename = dataOrPath;
+            } else {
+                tempFile = await createTempFile({
+                    postfix: '.h5p',
+                    discardDescriptor: true
+                });
+                filename = tempFile.path;
+                try {
+                    await writeFile(filename, dataOrPath);
+                } catch (cause) {
+                    const error = new H5pError('upload-package-failed-tmp');
+                    Object.defineProperty(error, 'cause', {
+                        value: cause,
+                        configurable: true,
+                        writable: true
+                    });
+                    throw error;
+                }
+            }
+
             if (options?.onlyInstallLibraries) {
-                returnValues = {
+                return {
                     installedLibraries:
                         await this.packageImporter.installLibrariesFromPackage(
                             filename
                         )
                 };
-            } else {
-                returnValues =
-                    await this.packageImporter.addPackageLibrariesAndTemporaryFiles(
-                        filename,
-                        user
-                    );
             }
+            return await this.packageImporter.addPackageLibrariesAndTemporaryFiles(
+                filename,
+                user
+            );
         } finally {
-            if (tempFile) {
-                await tempFile.cleanup();
-            }
+            await tempFile?.cleanup();
         }
-
-        return returnValues;
     }
 
     /**
