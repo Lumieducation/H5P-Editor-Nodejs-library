@@ -96,27 +96,31 @@ export default class PackageImporter {
     ): Promise<void> {
         log.info(`extracting package ${packagePath} to ${directoryPath}`);
         const zipFile = await yauzl.open(packagePath);
-        for await (const entry of zipFile) {
-            const basename = path.basename(entry.filename);
-            if (
-                !entry.filename.endsWith('/') &&
-                !basename.startsWith('.') &&
-                !basename.startsWith('_') &&
-                ((options.includeContent &&
-                    entry.filename.startsWith('content/')) ||
-                    (options.includeLibraries &&
-                        entry.filename.includes('/') &&
-                        !entry.filename.startsWith('content/')) ||
-                    (options.includeMetadata && entry.filename === 'h5p.json'))
-            ) {
-                const readStream = await entry.openReadStream();
-                const writePath = path.join(directoryPath, entry.filename);
-                await mkdir(path.dirname(writePath), { recursive: true });
-                const writeStream = createWriteStream(writePath);
-                await promisepipe(readStream, writeStream);
+        try {
+            for await (const entry of zipFile) {
+                const basename = path.basename(entry.filename);
+                if (
+                    !entry.filename.endsWith('/') &&
+                    !basename.startsWith('.') &&
+                    !basename.startsWith('_') &&
+                    ((options.includeContent &&
+                        entry.filename.startsWith('content/')) ||
+                        (options.includeLibraries &&
+                            entry.filename.includes('/') &&
+                            !entry.filename.startsWith('content/')) ||
+                        (options.includeMetadata &&
+                            entry.filename === 'h5p.json'))
+                ) {
+                    const writePath = path.join(directoryPath, entry.filename);
+                    await mkdir(path.dirname(writePath), { recursive: true });
+                    const readStream = await entry.openReadStream();
+                    const writeStream = createWriteStream(writePath);
+                    await promisepipe(readStream, writeStream);
+                }
             }
+        } finally {
+            await zipFile.close();
         }
-        await zipFile.close();
     }
 
     /**

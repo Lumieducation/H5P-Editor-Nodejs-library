@@ -1,0 +1,95 @@
+import { mkdir, readFile, writeFile } from 'fs/promises';
+import path from 'path';
+import { Readable } from 'stream';
+import { withDir } from 'tmp-promise';
+import yauzl from 'yauzl-promise';
+
+import PackageImporter from '../src/PackageImporter';
+
+const fixture = 'test/data/validator/valid2.h5p';
+const options = {
+    includeContent: true,
+    includeLibraries: false,
+    includeMetadata: false
+};
+
+afterEach(() => vi.restoreAllMocks());
+
+it('closes the archive after a failed entry read and reports the stream error', async () => {
+    await withDir(
+        async ({ path: directory }) => {
+            const archive = await yauzl.open(fixture);
+            vi.spyOn(yauzl, 'open').mockResolvedValueOnce(archive);
+            const error = new Error('unexpected end of file');
+            vi.spyOn(
+                yauzl.Entry.prototype,
+                'openReadStream'
+            ).mockResolvedValueOnce(
+                new Readable({
+                    read() {
+                        this.destroy(error);
+                    }
+                })
+            );
+            try {
+                await expect(
+                    PackageImporter.extractPackage(fixture, directory, options)
+                ).rejects.toThrow(error.message);
+                expect(archive.isOpen).toBe(false);
+            } finally {
+                await archive.close();
+            }
+        },
+        { unsafeCleanup: true }
+    );
+});
+
+it('prepares the destination before opening an entry reader', async () => {
+    await withDir(
+        async ({ path: directory }) => {
+            const archive = await yauzl.open(fixture);
+            vi.spyOn(yauzl, 'open').mockResolvedValueOnce(archive);
+            const openEntry = vi
+                .spyOn(yauzl.Entry.prototype, 'openReadStream')
+                .mockResolvedValue(Readable.from([]));
+            await writeFile(path.join(directory, 'content'), 'existing file');
+            try {
+                await expect(
+                    PackageImporter.extractPackage(fixture, directory, options)
+                ).rejects.toMatchObject({ code: 'EEXIST' });
+                expect(openEntry).not.toHaveBeenCalled();
+                expect(archive.isOpen).toBe(false);
+            } finally {
+                await archive.close();
+            }
+        },
+        { unsafeCleanup: true }
+    );
+});
+
+it('closes the archive when a destination file cannot be opened', async () => {
+    await withDir(
+        async ({ path: directory }) => {
+            const archive = await yauzl.open(fixture);
+            vi.spyOn(yauzl, 'open').mockResolvedValueOnce(archive);
+            await mkdir(path.join(directory, 'content', 'earth.jpg'), {
+                recursive: true
+            });
+            try {
+                await expect(
+                    PackageImporter.extractPackage(fixture, directory, options)
+                ).rejects.toThrow(/EISDIR/);
+                expect(archive.isOpen).toBe(false);
+                expect(
+                    await readFile(
+                        path.join(directory, 'content', 'content.json'),
+                        'utf8'
+                    )
+                ).toContain('greeting');
+            } finally {
+                await archive.close();
+            }
+        },
+        { unsafeCleanup: true }
+    );
+});
