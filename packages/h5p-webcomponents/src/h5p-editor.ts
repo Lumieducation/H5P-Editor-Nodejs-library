@@ -368,6 +368,9 @@ export class H5PEditorComponent extends HTMLElement {
             editorModel = await this.loadContentCallback(
                 contentId === 'new' ? undefined : contentId
             );
+            if (!editorModel) {
+                throw new Error('No editor model was returned.');
+            }
         } catch (error) {
             this.root.innerHTML = `<p>Error loading H5P content from server: ${error.message}`;
             return;
