@@ -51,3 +51,22 @@ it('removes an empty library field and preserves the populated sibling during va
     expect(params).not.toHaveProperty('media');
     expect(params.items).toContainEqual(populatedSibling);
 });
+
+it('skips an empty library name while scanning a selected parent and its siblings', async () => {
+    const manager = createLibraryManager();
+    const emptyName = { library: '', params: {} };
+    const files = await new ContentFileScanner(manager).scanForFiles(
+        { media: emptyName, items: [emptyName, createParams().items[1]] },
+        host
+    );
+    expect(files.map((file) => file.filePath)).toEqual(['images/photo.png']);
+});
+
+it('continues to reject a nonempty malformed library name', async () => {
+    const scanner = new ContentFileScanner(createLibraryManager());
+    await expect(
+        scanner.scanForFiles({ media: { library: 'bad name' } }, host)
+    ).rejects.toMatchObject({
+        errorId: 'invalid-ubername-pattern'
+    });
+});
