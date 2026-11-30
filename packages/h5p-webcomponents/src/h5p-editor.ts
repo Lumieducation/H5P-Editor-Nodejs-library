@@ -468,11 +468,7 @@ export class H5PEditorComponent extends HTMLElement {
 
         if (contentId === 'new') {
             // Create an empty editor for new content
-            this.editorInstance = new ns.Editor(
-                undefined,
-                undefined,
-                h5pEditorDiv
-            );
+            this.editorInstance = new ns.Editor(undefined, '{}', h5pEditorDiv);
         } else {
             // Load the editor with populated parameters for existing content
             this.editorInstance = new ns.Editor(

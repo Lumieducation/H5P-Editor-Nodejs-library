@@ -28,6 +28,28 @@ test.describe('REST example smoke test', () => {
         await seedRestExampleLibrary(request, 'H5P.Blanks');
     });
 
+    test('opens the new-content picker when the host parser tolerates absent input', async ({
+        page
+    }) => {
+        await page.addInitScript(() => {
+            const parse = JSON.parse;
+            JSON.parse = (text, reviver) =>
+                text === undefined ? undefined : parse(text, reviver);
+        });
+        const app = new RestExampleAppPage(page);
+        await app.goto();
+        await app.loginAs('Teacher 1');
+        await app.createNewContent();
+        await expect(
+            app
+                .editorFrame(app.newContentItem())
+                .getByText('Fill in the Blanks', {
+                    exact: true
+                })
+                .first()
+        ).toBeVisible();
+    });
+
     test('logs in, creates Fill in the Blanks content, plays it, and deletes it', async ({
         page
     }) => {
