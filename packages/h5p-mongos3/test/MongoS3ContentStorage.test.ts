@@ -175,6 +175,43 @@ describe('MongoS3ContentStorage', () => {
         expect(retrievedParameters).toMatchObject(newParameters);
     });
 
+    it.each(['insert', 'replace'])(
+        'preserves the database cause of a failed content %s',
+        async (operation) => {
+            await mongoCollection.createIndex(
+                { 'metadata.title': 1 },
+                { unique: true }
+            );
+            await storage.addContent(stubMetadata, stubParameters, stubUser);
+            const otherId =
+                operation === 'replace'
+                    ? await storage.addContent(
+                          { ...stubMetadata, title: 'Other title' },
+                          stubParameters,
+                          stubUser
+                      )
+                    : undefined;
+
+            const write = storage.addContent(
+                stubMetadata,
+                stubParameters,
+                stubUser,
+                otherId
+            );
+            await expect(write).rejects.toMatchObject({
+                errorId: 'mongo-s3-content-storage:mongo-add-update-error',
+                httpStatusCode: 500,
+                replacements: {},
+                cause: { code: 11000 }
+            });
+            const error = await write.catch((err) => err);
+            expect(Object.keys(error)).not.toContain('cause');
+            expect(error.message).toBe(
+                'mongo-s3-content-storage:mongo-add-update-error'
+            );
+        }
+    );
+
     it('deletes content objects', async () => {
         const contentId = await storage.addContent(
             stubMetadata,
