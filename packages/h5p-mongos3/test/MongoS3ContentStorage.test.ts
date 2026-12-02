@@ -314,6 +314,52 @@ describe('MongoS3ContentStorage', () => {
         expect(onFinish1).toHaveBeenCalled();
     });
 
+    it('identifies a missing object on full and ranged reads after a successful stat', async () => {
+        const contentId = await storage.addContent(
+            stubMetadata,
+            stubParameters,
+            stubUser
+        );
+        const filename = 'sample.jpg';
+        await storage.addFile(
+            contentId,
+            filename,
+            createReadStream(stubImagePath),
+            stubUser
+        );
+        await expect(
+            storage.getFileStats(contentId, filename, stubUser)
+        ).resolves.toMatchObject({
+            size: (await stat(stubImagePath)).size
+        });
+        await storage.deleteFile(contentId, filename);
+
+        const missing = {
+            errorId: 'content-file-missing',
+            httpStatusCode: 404,
+            replacements: { contentId, filename }
+        };
+        await expect(
+            storage.getFileStream(contentId, filename, stubUser)
+        ).rejects.toMatchObject(missing);
+        await expect(
+            storage.getFileStream(contentId, filename, stubUser, 0, 9)
+        ).rejects.toMatchObject(missing);
+    });
+
+    it('preserves the S3 error when the content bucket is missing', async () => {
+        await s3.deleteBucket({ Bucket: bucketName });
+        await expect(
+            storage.getFileStream(
+                new ObjectId().toHexString(),
+                'sample.jpg',
+                stubUser
+            )
+        ).rejects.toMatchObject({
+            name: 'NoSuchBucket'
+        });
+    });
+
     it('returns the requested byte ranges of a file', async () => {
         const contentId = await storage.addContent(
             stubMetadata,
