@@ -1,6 +1,7 @@
 import { withDir } from 'tmp-promise';
-import { readdir } from 'fs/promises';
+import { mkdir, readdir, writeFile } from 'fs/promises';
 
+import H5pError from '../src/helpers/H5pError';
 import FileLibraryStorage from '../src/implementation/fs/FileLibraryStorage';
 import InstalledLibrary from '../src/InstalledLibrary';
 import LibraryManager from '../src/LibraryManager';
@@ -540,6 +541,63 @@ describe('getNotInstalledLibraries()', () => {
         ]);
 
         expect(getLibrarySpy).not.toHaveBeenCalled();
+    });
+});
+
+describe('missing library semantics', () => {
+    it('distinguishes an absent library version from an installed library with a missing file', async () => {
+        await withDir(
+            async ({ path }) => {
+                const installed = new LibraryName('Example.Child', 1, 0);
+                const absent = new LibraryName('Example.Child', 1, 1);
+                const directory = `${path}/Example.Child-1.0`;
+                await mkdir(directory);
+                await writeFile(`${directory}/library.json`, '{}');
+
+                const storage = new FileLibraryStorage(path);
+                const manager = new LibraryManager(storage);
+                await expect(
+                    manager.getSemantics(absent)
+                ).rejects.toMatchObject({
+                    errorId: 'library-missing',
+                    httpStatusCode: 404,
+                    replacements: { library: 'Example.Child-1.1' }
+                });
+                await expect(
+                    manager.getSemantics(installed)
+                ).rejects.toMatchObject({
+                    errorId: 'library-file-missing',
+                    httpStatusCode: 404,
+                    replacements: {
+                        filename: 'semantics.json',
+                        library: 'Example.Child-1.0'
+                    }
+                });
+
+                const list = vi.spyOn(storage, 'getInstalledLibraryNames');
+                await writeFile(`${directory}/semantics.json`, 'invalid');
+                await expect(manager.getSemantics(installed)).rejects.toThrow(
+                    SyntaxError
+                );
+                await writeFile(`${directory}/semantics.json`, '[]');
+                await expect(manager.getSemantics(installed)).resolves.toEqual(
+                    []
+                );
+                const storageError = new H5pError(
+                    'library-file-missing',
+                    {},
+                    500
+                );
+                vi.spyOn(storage, 'getFileAsJson').mockRejectedValueOnce(
+                    storageError
+                );
+                await expect(manager.getSemantics(absent)).rejects.toBe(
+                    storageError
+                );
+                expect(list).not.toHaveBeenCalled();
+            },
+            { unsafeCleanup: true }
+        );
     });
 });
 

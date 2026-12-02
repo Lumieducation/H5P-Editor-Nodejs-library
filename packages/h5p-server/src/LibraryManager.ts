@@ -334,10 +334,26 @@ export default class LibraryManager {
         log.debug(`loading semantics for library ${key}`);
         let stored = rawCache?.get(key);
         if (!stored) {
-            stored = await this.libraryStorage.getFileAsJson(
-                library,
-                'semantics.json'
-            );
+            try {
+                stored = await this.libraryStorage.getFileAsJson(
+                    library,
+                    'semantics.json'
+                );
+            } catch (error) {
+                if (
+                    error instanceof H5pError &&
+                    error.errorId === 'library-file-missing' &&
+                    error.httpStatusCode === 404 &&
+                    (await this.getNotInstalledLibraries([library])).length > 0
+                ) {
+                    throw new H5pError(
+                        'library-missing',
+                        { library: key },
+                        404
+                    );
+                }
+                throw error;
+            }
             rawCache?.set(key, stored);
         }
         // Hooks and scan callbacks may mutate the entries for this occurrence.
