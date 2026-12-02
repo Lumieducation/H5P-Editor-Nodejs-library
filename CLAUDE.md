@@ -169,9 +169,9 @@ Where to look for common tasks (all paths relative to `packages/`):
 
 ## CI Pipeline (GitHub Actions)
 
-CI runs on GitHub Actions (`.github/workflows/ci.yml`). The `release` job
-(release-branch only) publishes packages to npm using OIDC Trusted
-Publishing — no `NPM_TOKEN` secret is used.
+CI runs on GitHub Actions (`.github/workflows/ci.yml`). After the required
+checks pass on `master`, the `release` job uses Lerna to version the packages
+and publish them to npm using OIDC Trusted Publishing.
 
 
 ## Git Hooks & Commits

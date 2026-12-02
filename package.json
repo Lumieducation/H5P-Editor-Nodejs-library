@@ -63,9 +63,6 @@
         "test:watch": "vitest --config vitest.config.ts",
         "test": "vitest run --config vitest.config.ts"
     },
-    "release": {
-        "branch": "release"
-    },
     "contributors": [
         {
             "name": "Sebastian Rettig",
