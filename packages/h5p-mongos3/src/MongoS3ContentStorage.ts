@@ -3,7 +3,7 @@
 import MongoDB, { ObjectId } from 'mongodb';
 import { Stream, Readable } from 'stream';
 import { Upload } from '@aws-sdk/lib-storage';
-import { ObjectCannedACL, S3 } from '@aws-sdk/client-s3';
+import { NoSuchKey, ObjectCannedACL, S3 } from '@aws-sdk/client-s3';
 
 import {
     ContentId,
@@ -372,10 +372,8 @@ export default class MongoS3ContentStorage implements IContentStorage {
 
     /**
      * Returns a readable stream of a content file (e.g. image or video) inside a piece of content
-     * Note: Make sure to handle the 'error' event of the Readable! This method
-     * does not check if the file exists in storage to avoid the extra request.
-     * However, this means that there will be an error when piping the Readable
-     * to the response if the file doesn't exist!
+     * A missing object rejects the request with a 404. Callers must also
+     * handle errors emitted by the stream after the download starts.
      * @param contentId the id of the content object that the file is attached to
      * @param filename the filename of the file to get
      * @param user the user who wants to retrieve the content file
@@ -402,16 +400,26 @@ export default class MongoS3ContentStorage implements IContentStorage {
             );
         }
 
-        return (
-            await this.s3.getObject({
+        try {
+            const response = await this.s3.getObject({
                 Bucket: this.options.s3Bucket,
                 Key: MongoS3ContentStorage.getS3Key(contentId, filename),
                 Range:
                     rangeStart !== undefined && rangeEnd !== undefined
                         ? `bytes=${rangeStart}-${rangeEnd}`
                         : undefined
-            })
-        ).Body as Readable;
+            });
+            return response.Body as Readable;
+        } catch (error) {
+            if (error instanceof NoSuchKey) {
+                throw new H5pError(
+                    'content-file-missing',
+                    { filename, contentId },
+                    404
+                );
+            }
+            throw error;
+        }
     }
 
     public async getMetadata(
