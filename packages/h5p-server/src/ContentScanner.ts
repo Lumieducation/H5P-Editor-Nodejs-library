@@ -1,3 +1,4 @@
+import H5pError from './helpers/H5pError';
 import Logger from './helpers/Logger';
 import LibraryManager from './LibraryManager';
 import LibraryName from './LibraryName';
@@ -155,6 +156,7 @@ class SemanticsWalker {
         if (
             elementSemantics.type === 'group' &&
             elementSemantics.fields.length === 1 &&
+            elementParams !== null &&
             !elementParams[elementSemantics.name]
         ) {
             // The parameters produced by H5P are weird in this case: You would
@@ -219,6 +221,16 @@ class SemanticsWalker {
                 break;
             }
             case 'group':
+                if (
+                    elementParams === null &&
+                    elementSemantics.fields.length > 0
+                ) {
+                    throw new H5pError(
+                        'content-group-null',
+                        { path: currentJsonPath },
+                        400
+                    );
+                }
                 // groups contain several semantic entries, each with their own
                 // parameters.
                 for (const groupElement of elementSemantics.fields) {
