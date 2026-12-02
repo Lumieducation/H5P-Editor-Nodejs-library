@@ -367,7 +367,7 @@ jobs:
             - db-tests
             - e2e-tests
             - consumer-smoke-test
-        if: github.ref == 'refs/heads/release'
+        if: github.ref == 'refs/heads/master'
         runs-on: ubuntu-latest
         permissions:
             # id-token: write lets lerna request a GitHub OIDC token and
