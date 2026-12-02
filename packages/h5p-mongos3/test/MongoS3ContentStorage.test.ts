@@ -110,6 +110,71 @@ describe('MongoS3ContentStorage', () => {
         await mongoClient.close();
     });
 
+    it.each([401, 403, 404])(
+        'keeps inaccessible content files hidden for HTTP %i',
+        async (status) => {
+            const head = vi.spyOn(s3, 'headObject').mockRejectedValue({
+                $metadata: { httpStatusCode: status }
+            });
+            try {
+                await expect(
+                    storage.fileExists('example', 'sample.jpg')
+                ).resolves.toBe(false);
+                await expect(
+                    storage.getFileStats('example', 'sample.jpg', stubUser)
+                ).rejects.toMatchObject({
+                    errorId: 'content-file-missing',
+                    httpStatusCode: 404
+                });
+            } finally {
+                head.mockRestore();
+            }
+        }
+    );
+
+    it.each([
+        { $metadata: { httpStatusCode: 503 } },
+        new Error('synthetic connection error')
+    ])(
+        'reports a failed content file lookup without treating the file as absent',
+        async (error) => {
+            const head = vi.spyOn(s3, 'headObject').mockRejectedValue(error);
+            const expected = {
+                errorId: 'mongo-s3-content-storage:head-error',
+                httpStatusCode: 500
+            };
+            try {
+                await expect(
+                    storage.fileExists('example', 'sample.jpg')
+                ).rejects.toMatchObject(expected);
+                await expect(
+                    storage.getFileStats('example', 'sample.jpg', stubUser)
+                ).rejects.toMatchObject(expected);
+            } finally {
+                head.mockRestore();
+            }
+        }
+    );
+
+    it('reports an overlong content key as absent before sending a HEAD', async () => {
+        const head = vi.spyOn(s3, 'headObject');
+        try {
+            const filename = 'a'.repeat(1025);
+            await expect(storage.fileExists('example', filename)).resolves.toBe(
+                false
+            );
+            await expect(
+                storage.getFileStats('example', filename, stubUser)
+            ).rejects.toMatchObject({
+                errorId: 'content-file-missing',
+                httpStatusCode: 404
+            });
+            expect(head).not.toHaveBeenCalled();
+        } finally {
+            head.mockRestore();
+        }
+    });
+
     it('initializes and returns empty values or throws exceptions', async () => {
         await expect(storage.listContent()).resolves.toEqual([]);
         await expect(

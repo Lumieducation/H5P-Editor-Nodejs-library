@@ -7,6 +7,15 @@ const { generalizedSanitizeFilename } = utils;
 
 const log = new Logger('S3Utils');
 
+// A missing S3 key can produce a 403 when the caller cannot list the bucket.
+// Callers should keep inaccessible and missing files indistinguishable.
+export function isMissingOrInaccessibleHead(error: {
+    $metadata?: { httpStatusCode?: number };
+}): boolean {
+    const status = error?.$metadata?.httpStatusCode;
+    return status === 401 || status === 403 || status === 404;
+}
+
 /**
  * Checks if the filename can be used in S3 storage. Throws errors if the
  * filename is not valid

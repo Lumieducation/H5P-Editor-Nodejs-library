@@ -3,6 +3,7 @@
     "deleting-content-error": "There was an error while deleting the content object.",
     "deleting-file-error": "There was an error while deleting the file {{filename}} from the content object.",
     "filename-too-long": "The filename is too long: {{filename}}",
+    "head-error": "Could not check the content file in storage.",
     "illegal-filename": "The filename {{filename}} is not allowed.",
     "listing-content-error": "There was an error while getting the list of content objects",
     "mongo-add-update-error": "There was an error while adding or updating content in the database.",
