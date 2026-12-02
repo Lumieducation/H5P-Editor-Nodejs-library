@@ -9,6 +9,11 @@ on:
         branches:
             - '**'
     workflow_dispatch:
+        inputs:
+            publish_tag:
+                description: 'Resume publication of the latest release tag on master (e.g. v11.0.0)'
+                type: string
+                required: false
 
 env:
     NODE_VERSION: '24.19.0'
@@ -16,8 +21,30 @@ env:
 jobs:
     install-build:
         runs-on: ubuntu-latest
+        outputs:
+            source_sha: ${{ steps.recovery.outputs.source_sha || github.sha }}
         steps:
             - uses: actions/checkout@v4
+              with:
+                  fetch-depth: ${{ inputs.publish_tag != '' && github.ref == 'refs/heads/master' && '0' || '1' }}
+            - name: Select tagged source for publication
+              id: recovery
+              if: inputs.publish_tag != ''
+              env:
+                  PUBLISH_TAG: ${{ inputs.publish_tag }}
+              run: |
+                  if [[ "$GITHUB_REF" != refs/heads/master ]]; then
+                      echo '::error::Run tag recovery from master.'
+                      exit 1
+                  fi
+                  latest_tag=$(git describe --tags --first-parent --abbrev=0 --match 'v[0-9]*' "$GITHUB_SHA")
+                  if [[ "$PUBLISH_TAG" != "$latest_tag" ]]; then
+                      echo '::error::Select the latest release tag on the first-parent history of master.'
+                      exit 1
+                  fi
+                  source_sha=$(git rev-parse --verify "refs/tags/${latest_tag}^{commit}")
+                  git checkout --detach "$source_sha"
+                  echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -109,6 +136,8 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -119,12 +148,17 @@ jobs:
               run: tar -xzf workspace.tar.gz
             - run: npm run lint
             - run: npm run typecheck --workspace=packages/h5p-e2e
+            - name: Test release and recovery
+              if: inputs.publish_tag == ''
+              run: bash scripts/test-release.sh
 
     format:
         needs: install-build
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -142,6 +176,8 @@ jobs:
             NODE_ENV: development
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -162,6 +198,8 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -182,6 +220,8 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -240,6 +280,8 @@ jobs:
             CLAMSCAN_DEBUG_MODE: true
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -261,6 +303,8 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -283,6 +327,8 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             # Deliberately the exact minimum supported Node version (the
             # `require(esm)` boundary): a newer Node would not reveal an
             # ERR_REQUIRE_ESM regression in the published packages.
@@ -316,6 +362,8 @@ jobs:
                     - 6379:6379
         steps:
             - uses: actions/checkout@v4
+              with:
+                  ref: ${{ needs.install-build.outputs.source_sha }}
             - uses: actions/setup-node@v4
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -369,11 +417,14 @@ jobs:
             - consumer-smoke-test
         if: github.ref == 'refs/heads/master'
         runs-on: ubuntu-latest
+        concurrency:
+            group: release-master
+            cancel-in-progress: false
         permissions:
             # id-token: write lets lerna request a GitHub OIDC token and
             # exchange it for a short-lived npm publish token per package
             # (npm Trusted Publishing) instead of a stored NPM_TOKEN.
-            # contents: write lets lerna push version-bump commits/tags and
+            # contents: write lets the job push version-bump commits/tags and
             # create the GitHub release using the default GITHUB_TOKEN.
             id-token: write
             contents: write
@@ -391,12 +442,16 @@ jobs:
               with:
                   name: workspace
             - name: Extract workspace
-              run: tar -xzf workspace.tar.gz
+              run: |
+                  tar -xzf workspace.tar.gz
+                  rm workspace.tar.gz
             - name: Configure git identity
               run: |
                   git config --global user.email "c@Lumi.education"
                   git config --global user.name "Lumi"
             - name: Release
-              run: npx lerna version -y --conventional-commits --create-release github && npx lerna publish -y from-package
+              run: bash scripts/release.sh
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  SOURCE_SHA: ${{ needs.install-build.outputs.source_sha }}
+                  PUBLISH_TAG: ${{ inputs.publish_tag }}
