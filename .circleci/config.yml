@@ -195,22 +195,6 @@ jobs:
             - coveralls/upload:
                   parallel_finished: true
 
-    release:
-        docker:
-            - image: 'cimg/node:22.14.0'
-        working_directory: /mnt/ramdisk
-        steps:
-            - checkout
-            - run: echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" >> ~/.npmrc
-            - attach_workspace:
-                  at: .
-            - run:
-                  name: config git
-                  command: git config --global user.email "c@Lumi.education" && git config --global user.name "Lumi"
-            - run:
-                  name: release
-                  command: npx lerna version -y --conventional-commits --create-release github && npx lerna publish -y from-package
-
 workflows:
     h5p-nodejs-library:
         jobs:
@@ -239,20 +223,6 @@ workflows:
             # - html-exporter-tests:
             #       requires:
             #           - install-build
-            - release:
-                  filters:
-                      branches:
-                          only: release
-                  requires:
-                      - install-build
-                      - lint
-                      - format
-                      - unit-tests
-                      # - clamav-tests
-                      # - html-exporter-tests                      
-                      # - e2e-tests
-                      - integration-tests
-                      - db-tests
             - push_coveralls:
                   requires:
                       - install-build
