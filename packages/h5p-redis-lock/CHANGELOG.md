@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+### Bug Fixes
+
+- declare minimum supported Node.js version on publishable packages ([1fc77a1](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1fc77a1faed5aefbd4ed6e75f8af713a0ca84df6)), closes [#4588](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4588)
+- **deps:** consolidated redis-related dependency updates ([#4590](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4590)) ([21055dc](https://github.com/Lumieducation/H5P-Nodejs-library/commit/21055dc926431faa602b98c4b8233b63aee5759b))
+
+### BREAKING CHANGES
+
+- published packages now declare engines.node >=22.12.0.
+  Installing on an older Node version will be flagged by npm/pnpm/yarn at
+  install time instead of failing at runtime. (#4588)
+
 ## [10.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.3...v10.0.4) (2025-03-08)
 
 **Note:** Version bump only for package @lumieducation/h5p-redis-lock

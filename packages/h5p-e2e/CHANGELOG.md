@@ -1,0 +1,12 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+### Bug Fixes
+
+- **h5p-webcomponents:** handle an empty editor load result ([#4679](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4679)) ([fdaf435](https://github.com/Lumieducation/H5P-Nodejs-library/commit/fdaf43577a71ecf6e393faca430a03cf96fa9327))
+- **h5p-webcomponents:** handle failed script dependencies ([#4680](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4680)) ([5d7fff9](https://github.com/Lumieducation/H5P-Nodejs-library/commit/5d7fff91ee9ad0fe3bb50038b2d42b3d1ea85894))
+- **h5p-webcomponents:** pass empty JSON parameters to new editors ([#4687](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4687)) ([3bf6254](https://github.com/Lumieducation/H5P-Nodejs-library/commit/3bf625461e411f8ccf37aa09c073ecd0b0c37f8c))

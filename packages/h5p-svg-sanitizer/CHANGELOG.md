@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+### Bug Fixes
+
+- declare minimum supported Node.js version on publishable packages ([1fc77a1](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1fc77a1faed5aefbd4ed6e75f8af713a0ca84df6)), closes [#4588](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4588)
+- **h5p-svg-sanitizer:** support fresh installs on Node 22.12 ([#4672](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4672)) ([3bde8b9](https://github.com/Lumieducation/H5P-Nodejs-library/commit/3bde8b9ac56c3c0ccae226d29bd6fa33a9ba7b9d))
+
+### Features
+
+- buffer sanitizer and malware scanners and many other improvements in file security checks ([#4600](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4600)) ([2af966c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/2af966cf5a48eeedb0cfd24c5e4d27974ced3e91))
+
+### BREAKING CHANGES
+
+- published packages now declare engines.node >=22.12.0.
+  Installing on an older Node version will be flagged by npm/pnpm/yarn at
+  install time instead of failing at runtime. (#4588)
+
 ## [10.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.3...v10.0.4) (2025-03-08)
 
 **Note:** Version bump only for package @lumieducation/h5p-svg-sanitizer

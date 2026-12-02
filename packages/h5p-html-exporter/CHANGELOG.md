@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+- feat(h5p-server)!: reject packages with unsatisfied library dependencies (#4625) ([13f700a](https://github.com/Lumieducation/H5P-Nodejs-library/commit/13f700aebbe4fa68f4c065645d3abf1a2f5b7ef3)), closes [#4625](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4625)
+
+### Bug Fixes
+
+- declare minimum supported Node.js version on publishable packages ([1fc77a1](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1fc77a1faed5aefbd4ed6e75f8af713a0ca84df6)), closes [#4588](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4588)
+- **deps:** update dependency esbuild to ^0.27.0 ([#4403](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4403)) ([7c0ad6c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/7c0ad6c2179ecad11da308ad3f12f023a36c40ff))
+- **deps:** update dependency esbuild to ^0.28.0 ([#4452](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4452)) ([9e693fb](https://github.com/Lumieducation/H5P-Nodejs-library/commit/9e693fb978580d5761c9e14528c41f56ffed0339))
+- **deps:** update dependency mime-types to v3 ([#3994](https://github.com/Lumieducation/H5P-Nodejs-library/issues/3994)) ([543e885](https://github.com/Lumieducation/H5P-Nodejs-library/commit/543e88541d4b2e07074bcbd0bc0693b4660bd5f7))
+- **h5p-html-exporter:** stop dropping modern CSS when minifying styles ([#4621](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4621)) ([2037c5c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/2037c5c78f24105144473c53cbde652ea980cafa))
+
+### BREAKING CHANGES
+
+- Packages whose libraries declare preloaded, editor or
+  dynamic dependencies that are neither shipped inside the package nor
+  already installed are now refused at import time instead of installing
+  and failing later in the browser. As a direct consequence,
+  H5P.BranchingScenario is no longer installable from the content-type
+  hub on a fresh system, since it depends on a version of
+  H5P.InteractiveVideo the hub does not ship alongside it. Integrators
+  who need the previous behaviour (e.g. because they only import content
+  to view or export it) can set validateLibraryDependencies to false.
+  IH5PConfig gains a required validateLibraryDependencies member, which
+  is itself a breaking change for anyone implementing IH5PConfig
+  directly rather than using the bundled H5PConfig.
+- published packages now declare engines.node >=22.12.0.
+  Installing on an older Node version will be flagged by npm/pnpm/yarn at
+  install time instead of failing at runtime. (#4588)
+
 ## [10.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.3...v10.0.4) (2025-03-08)
 
 **Note:** Version bump only for package @lumieducation/h5p-html-exporter

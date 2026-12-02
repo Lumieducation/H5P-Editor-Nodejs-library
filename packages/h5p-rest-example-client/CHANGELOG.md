@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+### Bug Fixes
+
+- **deps:** update dependency @fortawesome/react-fontawesome to v0.2.3 ([#4204](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4204)) ([625f234](https://github.com/Lumieducation/H5P-Nodejs-library/commit/625f2340902c621af3e2eb3e4435b50fcbfdce37))
+- **deps:** update dependency @fortawesome/react-fontawesome to v0.2.5 ([#4251](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4251)) ([b8bb3e2](https://github.com/Lumieducation/H5P-Nodejs-library/commit/b8bb3e2020a60ad83cea9a7cdb389d451c27a640))
+- **deps:** update dependency @fortawesome/react-fontawesome to v0.2.6 ([#4254](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4254)) ([dd3a655](https://github.com/Lumieducation/H5P-Nodejs-library/commit/dd3a65527f2b2a47b493573429ba59ed184260d9))
+- **deps:** update dependency bootstrap to v5.3.6 ([#4094](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4094)) ([4ce969e](https://github.com/Lumieducation/H5P-Nodejs-library/commit/4ce969e858f8c5fd015d1c1c69b147413c894e27))
+- **deps:** update dependency bootstrap to v5.3.7 ([#4231](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4231)) ([9d0b846](https://github.com/Lumieducation/H5P-Nodejs-library/commit/9d0b84679b08f3780ef7e829ef637d1e3a2a9293))
+- **deps:** update dependency bootstrap to v5.3.8 ([#4261](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4261)) ([37ff4d8](https://github.com/Lumieducation/H5P-Nodejs-library/commit/37ff4d8b739bbcb36987d658f047d4677ee36d03))
+- **deps:** update dependency http-proxy-middleware to v3.0.4 ([#4022](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4022)) ([0d9c2ac](https://github.com/Lumieducation/H5P-Nodejs-library/commit/0d9c2ac630f19f9fe4fe6a88ae5fd7aa199214ac))
+- **deps:** update dependency http-proxy-middleware to v3.0.5 ([#4025](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4025)) ([ec7a844](https://github.com/Lumieducation/H5P-Nodejs-library/commit/ec7a844b172935bb48d628a53bc92624cb9345ff))
+- **deps:** update dependency http-proxy-middleware to v3.0.6 ([#4515](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4515)) ([e1db1aa](https://github.com/Lumieducation/H5P-Nodejs-library/commit/e1db1aa66d6f1786f888af322c4df1f803aafd49))
+- **deps:** update dependency http-proxy-middleware to v3.0.7 ([#4520](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4520)) ([9269a88](https://github.com/Lumieducation/H5P-Nodejs-library/commit/9269a8877ea7c97186ecc9bd11054723cb71f201))
+- **deps:** update dependency react-bootstrap to v2.10.10 ([#4075](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4075)) ([37b0306](https://github.com/Lumieducation/H5P-Nodejs-library/commit/37b0306f7af920eddd233b8770c7b1afdfc128e7))
+- **deps:** update font awesome ([#4608](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4608)) ([1b8c997](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1b8c997ed7859d8531cadccffe3f07a29958013e))
+- **deps:** update react monorepo to v19.2.8 ([#4596](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4596)) ([a3b92b3](https://github.com/Lumieducation/H5P-Nodejs-library/commit/a3b92b3acce3b1505bbca39ce8f1c7c6fece3b6b))
+- **deps:** update react monorepo to v19.3.0 ([#4630](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4630)) ([efcfeeb](https://github.com/Lumieducation/H5P-Nodejs-library/commit/efcfeebc6d7ae349f4fb708e2f44284151f77558))
+
 ## [10.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.3...v10.0.4) (2025-03-08)
 
 **Note:** Version bump only for package @lumieducation/h5p-rest-example-client

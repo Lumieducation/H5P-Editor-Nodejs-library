@@ -1,7 +1,7 @@
 {
     "name": "@lumieducation/h5p-e2e",
     "private": true,
-    "version": "10.0.4",
+    "version": "11.0.0",
     "description": "End-to-end browser tests for the H5P NodeJs example app, driven by Playwright",
     "license": "GPL-3.0-or-later",
     "repository": {

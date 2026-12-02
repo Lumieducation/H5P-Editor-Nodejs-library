@@ -3,6 +3,50 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+- feat(h5p-server)!: reject packages with unsatisfied library dependencies (#4625) ([13f700a](https://github.com/Lumieducation/H5P-Nodejs-library/commit/13f700aebbe4fa68f4c065645d3abf1a2f5b7ef3)), closes [#4625](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4625)
+
+### Bug Fixes
+
+- declare minimum supported Node.js version on publishable packages ([1fc77a1](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1fc77a1faed5aefbd4ed6e75f8af713a0ca84df6)), closes [#4588](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4588)
+- **deps:** update dependency body-parser to v2 ([#3993](https://github.com/Lumieducation/H5P-Nodejs-library/issues/3993)) ([662ee73](https://github.com/Lumieducation/H5P-Nodejs-library/commit/662ee73ad154b4192569292664cb899b172c2099))
+- **deps:** update dependency body-parser to v2.2.1 ([#4351](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4351)) ([cbaff8b](https://github.com/Lumieducation/H5P-Nodejs-library/commit/cbaff8b58a29313c7605135c0f3fbc244932dda3))
+- **deps:** update dependency body-parser to v2.2.2 ([1fb4989](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1fb498990764b78e9eaeacd7b558cdd682f7d65c))
+- **deps:** update dependency body-parser to v2.3.0 ([#4523](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4523)) ([03d039c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/03d039c31a0c7c995546f3aed9248ad6e30614f2))
+- **deps:** update dependency body-parser to v2.4.0 [security] ([#4666](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4666)) ([48080c4](https://github.com/Lumieducation/H5P-Nodejs-library/commit/48080c4901f386b9476894bcba383a4dc4019d32))
+- **deps:** update dependency express to v5 ([#3792](https://github.com/Lumieducation/H5P-Nodejs-library/issues/3792)) ([5f21bd4](https://github.com/Lumieducation/H5P-Nodejs-library/commit/5f21bd4693b6c6d2fde7a226e52bfa31ce6aec46))
+- **deps:** update dependency express to v5.2.0 [security] ([#4356](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4356)) ([629e67d](https://github.com/Lumieducation/H5P-Nodejs-library/commit/629e67dd26f9b95a29bfdf43a8a93f21ead7eb7d))
+- **deps:** update dependency express to v5.2.1 ([#4358](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4358)) ([3451e72](https://github.com/Lumieducation/H5P-Nodejs-library/commit/3451e7201985dbf65a303afe70902760f667cc04))
+- **deps:** update dependency express-fileupload to v1.5.2 ([#4232](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4232)) ([3417629](https://github.com/Lumieducation/H5P-Nodejs-library/commit/34176297ead747338696a9b33ae113cd41f7d039))
+- **h5p-express:** destroy s3-streams when connections close ([3eb80cd](https://github.com/Lumieducation/H5P-Nodejs-library/commit/3eb80cd49f2d92f6726b8a379ddc7f0067aebd14))
+- **h5p-express:** send mimetype as Content-Type on range responses ([45f73fe](https://github.com/Lumieducation/H5P-Nodejs-library/commit/45f73fefca74a5c4b2fe55e27e679121801f76d3)), closes [#4618](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4618)
+- **h5p-express:** stream error handler throws ERR_HTTP_HEADERS_SENT after writeHead ([#4611](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4611)) ([98dea69](https://github.com/Lumieducation/H5P-Nodejs-library/commit/98dea69af43e14618ef381a3650d2ebde87a19ba)), closes [#4426](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4426)
+- **h5p-server+h5p-express:** detect incorrect file types of content files; added nosniff header ([#4392](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4392)) ([1ae4602](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1ae46023ec24429f6306a2b3435d28073e0b0337))
+- **test:** raise hookTimeout and dedupe upload in H5PAjaxExpressRouter test ([#4612](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4612)) ([22cbd31](https://github.com/Lumieducation/H5P-Nodejs-library/commit/22cbd31c8ebf8b67bf9117472eb8067ddc8b66f8)), closes [#4601](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4601)
+
+### Features
+
+- buffer sanitizer and malware scanners and many other improvements in file security checks ([#4600](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4600)) ([2af966c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/2af966cf5a48eeedb0cfd24c5e4d27974ced3e91))
+
+### BREAKING CHANGES
+
+- Packages whose libraries declare preloaded, editor or
+  dynamic dependencies that are neither shipped inside the package nor
+  already installed are now refused at import time instead of installing
+  and failing later in the browser. As a direct consequence,
+  H5P.BranchingScenario is no longer installable from the content-type
+  hub on a fresh system, since it depends on a version of
+  H5P.InteractiveVideo the hub does not ship alongside it. Integrators
+  who need the previous behaviour (e.g. because they only import content
+  to view or export it) can set validateLibraryDependencies to false.
+  IH5PConfig gains a required validateLibraryDependencies member, which
+  is itself a breaking change for anyone implementing IH5PConfig
+  directly rather than using the bundled H5PConfig.
+- published packages now declare engines.node >=22.12.0.
+  Installing on an older Node version will be flagged by npm/pnpm/yarn at
+  install time instead of failing at runtime. (#4588)
+
 ## [10.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.3...v10.0.4) (2025-03-08)
 
 **Note:** Version bump only for package @lumieducation/h5p-express

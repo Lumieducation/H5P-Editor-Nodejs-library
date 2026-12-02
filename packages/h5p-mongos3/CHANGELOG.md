@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
+
+### Bug Fixes
+
+- declare minimum supported Node.js version on publishable packages ([1fc77a1](https://github.com/Lumieducation/H5P-Nodejs-library/commit/1fc77a1faed5aefbd4ed6e75f8af713a0ca84df6)), closes [#4588](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4588)
+- **deps:** update dependency aws-sdk to v2.1693.0 ([#4361](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4361)) ([fb84581](https://github.com/Lumieducation/H5P-Nodejs-library/commit/fb84581b3aa68cfd521e84b6438c0c177d34a4be))
+- **deps:** update dependency mongodb to v6.15.0 ([#3974](https://github.com/Lumieducation/H5P-Nodejs-library/issues/3974)) ([6e0104a](https://github.com/Lumieducation/H5P-Nodejs-library/commit/6e0104ae11795c734bd654c83b2f2e1b6a9fb08f))
+- **deps:** update dependency mongodb to v6.16.0 ([#4039](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4039)) ([0342a21](https://github.com/Lumieducation/H5P-Nodejs-library/commit/0342a211cd809ebfa8ea12c7c6e82a7c7d843197))
+- **deps:** update dependency mongodb to v6.17.0 ([#4122](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4122)) ([fe5241e](https://github.com/Lumieducation/H5P-Nodejs-library/commit/fe5241e00020e5ed28fb2efa0628ec2812e896bb))
+- **deps:** update dependency mongodb to v6.18.0 ([#4199](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4199)) ([4f8c5a8](https://github.com/Lumieducation/H5P-Nodejs-library/commit/4f8c5a821af03271cd5c0d9538fe4c0b3d7771d0))
+- **deps:** update dependency mongodb to v6.19.0 ([#4262](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4262)) ([7f47084](https://github.com/Lumieducation/H5P-Nodejs-library/commit/7f47084d487becf5d0e599e7f0e3b04e3c79e7dd))
+- **deps:** update dependency mongodb to v6.20.0 ([#4289](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4289)) ([e0474cd](https://github.com/Lumieducation/H5P-Nodejs-library/commit/e0474cdc999fd910fb0a4d06f9c8be927345a10e))
+- **deps:** update dependency mongodb to v6.21.0 ([#4343](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4343)) ([6ca13d5](https://github.com/Lumieducation/H5P-Nodejs-library/commit/6ca13d535ff7756890308ef35139692460d703d1))
+- **deps:** update dependency mongodb to v7 ([#4340](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4340)) ([8e0a2c5](https://github.com/Lumieducation/H5P-Nodejs-library/commit/8e0a2c5a92c66f1e5f40c34121a1fa1f9424af29))
+- **h5p-mongos3:** honor byte range requests that start at 0 in getFileStream ([#4610](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4610)) ([00c8740](https://github.com/Lumieducation/H5P-Nodejs-library/commit/00c8740d4ef44571bf9c3a06f76ebdf550f2cbbc))
+- **mongos3:** distinguish temporary storage failures from missing files ([#4678](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4678)) ([cf9d9b0](https://github.com/Lumieducation/H5P-Nodejs-library/commit/cf9d9b0ab7dec431c627543455e621c9d548e780))
+- **mongos3:** report failed content file metadata requests ([#4692](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4692)) ([44ad9ee](https://github.com/Lumieducation/H5P-Nodejs-library/commit/44ad9eea6f53de253416eb5e57b8228030bdd66a))
+- **mongos3:** retain the cause of content write errors ([#4688](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4688)) ([d14af92](https://github.com/Lumieducation/H5P-Nodejs-library/commit/d14af9294238b2ea2cc80731906a8503c6bf9a44))
+- **mongos3:** return 404 for missing permanent content files ([#4690](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4690)) ([2c2b203](https://github.com/Lumieducation/H5P-Nodejs-library/commit/2c2b2033fe48f312950384d22f7e04d687ba17f2))
+- **mongos3:** return 404 for missing temporary object reads ([#4681](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4681)) ([a474097](https://github.com/Lumieducation/H5P-Nodejs-library/commit/a4740977f4714bd9b84f05d989854b451a7fd408))
+
+### Performance Improvements
+
+- **mongos3:** fetch only the requested content field ([#4677](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4677)) ([9da4d8f](https://github.com/Lumieducation/H5P-Nodejs-library/commit/9da4d8ffa9ec264b0f43e45f4768a50a166e4e9d))
+
+### BREAKING CHANGES
+
+- published packages now declare engines.node >=22.12.0.
+  Installing on an older Node version will be flagged by npm/pnpm/yarn at
+  install time instead of failing at runtime. (#4588)
+
 ## [10.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.3...v10.0.4) (2025-03-08)
 
 **Note:** Version bump only for package @lumieducation/h5p-mongos3
