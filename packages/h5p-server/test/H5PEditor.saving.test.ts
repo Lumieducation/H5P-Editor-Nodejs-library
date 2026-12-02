@@ -1316,33 +1316,52 @@ describe('H5PEditor', () => {
         );
     });
 
-    it('throws an error if content metadata is invalid', async () => {
-        await withDir(
-            async ({ path: tempDirPath }) => {
-                const { h5pEditor } = createH5PEditor(tempDirPath);
-                const user = new User();
-
-                // install the test library so that we can work with the test content we want to upload
-                await h5pEditor.libraryManager.installFromDirectory(
-                    path.resolve(
-                        'test/data/sample-content/H5P.GreetingCard-1.0'
-                    )
-                );
-
-                // save the content
-                await expect(
-                    h5pEditor.saveOrUpdateContent(
+    it.each([
+        [
+            {},
+            {
+                schemaPath: '#/required',
+                keyword: 'required',
+                missingProperty: 'title'
+            }
+        ],
+        [
+            { title: 'Example', authors: [{ name: 'Example' }] },
+            {
+                schemaPath: '#/properties/authors/items/required',
+                keyword: 'required',
+                missingProperty: 'role'
+            }
+        ],
+        [
+            { title: 'Example', license: 'synthetic-invalid-license' },
+            { schemaPath: '#/properties/license/pattern', keyword: 'pattern' }
+        ]
+    ])(
+        'reports the violated metadata rule before storage',
+        async (metadata, cause) => {
+            await withDir(
+                async ({ path: tempDirPath }) => {
+                    const { contentStorage, h5pEditor } =
+                        createH5PEditor(tempDirPath);
+                    const store = vi.spyOn(contentStorage, 'addContent');
+                    const saving = h5pEditor.saveOrUpdateContent(
                         undefined,
                         mockupParametersWithoutImage,
-                        { someIllegal: 'attribute' } as any,
+                        metadata as IContentMetadata,
                         'H5P.GreetingCard 1.0',
-                        user
-                    )
-                ).rejects.toThrow('Metadata does not conform to schema.');
-            },
-            { keep: false, unsafeCleanup: true }
-        );
-    });
+                        new User()
+                    );
+                    await expect(saving).rejects.toThrow(
+                        'Metadata does not conform to schema.'
+                    );
+                    await expect(saving).rejects.toHaveProperty('cause', cause);
+                    expect(store).not.toHaveBeenCalled();
+                },
+                { keep: false, unsafeCleanup: true }
+            );
+        }
+    );
 
     it('saving content returns a valid H5P package', async () => {
         await withDir(
