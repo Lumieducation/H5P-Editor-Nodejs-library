@@ -13,7 +13,11 @@ import {
     Logger
 } from '@lumieducation/h5p-server';
 
-import { validateFilename, sanitizeFilename } from './S3Utils';
+import {
+    validateFilename,
+    sanitizeFilename,
+    isMissingOrInaccessibleHead
+} from './S3Utils';
 
 const log = new Logger('S3TemporaryFileStorage');
 
@@ -354,10 +358,7 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
                 Key: filename
             });
         } catch (error) {
-            const status = error?.$metadata?.httpStatusCode;
-            // S3 can also return 403 for a missing key when the client
-            // cannot list the bucket. Keep inaccessible objects indistinguishable.
-            if (status === 401 || status === 403 || status === 404) {
+            if (isMissingOrInaccessibleHead(error)) {
                 return undefined;
             }
             throw new H5pError('s3-temporary-storage:head-error', {}, 500);

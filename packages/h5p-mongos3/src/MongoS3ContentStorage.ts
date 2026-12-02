@@ -16,7 +16,12 @@ import {
     Logger
 } from '@lumieducation/h5p-server';
 
-import { validateFilename, sanitizeFilename, deleteObjects } from './S3Utils';
+import {
+    validateFilename,
+    sanitizeFilename,
+    deleteObjects,
+    isMissingOrInaccessibleHead
+} from './S3Utils';
 
 const log = new Logger('MongoS3ContentStorage');
 
@@ -327,17 +332,7 @@ export default class MongoS3ContentStorage implements IContentStorage {
             );
         }
 
-        try {
-            await this.s3.headObject({
-                Bucket: this.options.s3Bucket,
-                Key: MongoS3ContentStorage.getS3Key(contentId, filename)
-            });
-        } catch (error) {
-            log.debug(`File ${filename} does not exist in ${contentId}.`);
-            return false;
-        }
-        log.debug(`File ${filename} does exist in ${contentId}.`);
-        return true;
+        return Boolean(await this.headFile(contentId, filename));
     }
 
     /**
@@ -355,19 +350,15 @@ export default class MongoS3ContentStorage implements IContentStorage {
     ): Promise<IFileStats> {
         validateFilename(filename);
 
-        try {
-            const head = await this.s3.headObject({
-                Bucket: this.options.s3Bucket,
-                Key: MongoS3ContentStorage.getS3Key(contentId, filename)
-            });
-            return { size: head.ContentLength, birthtime: head.LastModified };
-        } catch (error) {
+        const head = await this.headFile(contentId, filename);
+        if (!head) {
             throw new H5pError(
                 'content-file-missing',
                 { filename, contentId },
                 404
             );
         }
+        return { size: head.ContentLength, birthtime: head.LastModified };
     }
 
     /**
@@ -597,5 +588,24 @@ export default class MongoS3ContentStorage implements IContentStorage {
             this.maxKeyLength,
             this.options?.invalidCharactersRegexp
         );
+    }
+    private async headFile(contentId: ContentId, filename: string) {
+        try {
+            return await this.s3.headObject({
+                Bucket: this.options.s3Bucket,
+                Key: MongoS3ContentStorage.getS3Key(contentId, filename)
+            });
+        } catch (error) {
+            // An overlong content key cannot exist in S3.
+            if (
+                isMissingOrInaccessibleHead(error) ||
+                (error instanceof H5pError &&
+                    error.errorId ===
+                        'mongo-s3-content-storage:filename-too-long')
+            ) {
+                return undefined;
+            }
+            throw new H5pError('mongo-s3-content-storage:head-error', {}, 500);
+        }
     }
 }
