@@ -869,7 +869,17 @@ export default class H5PEditor {
 
         // Validate metadata against schema
         if (!this.contentMetadataValidator(metadata)) {
-            throw new Error('Metadata does not conform to schema.');
+            const violation = this.contentMetadataValidator.errors?.[0];
+            // Only include details from the SDK's schema, never submitted values.
+            throw new Error('Metadata does not conform to schema.', {
+                cause: violation && {
+                    schemaPath: violation.schemaPath,
+                    keyword: violation.keyword,
+                    ...(violation.keyword === 'required' && {
+                        missingProperty: violation.params.missingProperty
+                    })
+                }
+            });
         }
 
         const h5pJson: IContentMetadata = await this.generateContentMetadata(
