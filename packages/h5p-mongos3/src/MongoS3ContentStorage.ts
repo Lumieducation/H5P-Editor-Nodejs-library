@@ -155,15 +155,21 @@ export default class MongoS3ContentStorage implements IContentStorage {
                 {},
                 500
             );
-        } catch (error) {
+        } catch (cause) {
             log.error(
-                `Error when adding or updating content in MongoDB: ${error.message}`
+                `Error when adding or updating content in MongoDB: ${cause?.message}`
             );
-            throw new H5pError(
+            const error = new H5pError(
                 'mongo-s3-content-storage:mongo-add-update-error',
                 {},
                 500
             );
+            Object.defineProperty(error, 'cause', {
+                value: cause,
+                configurable: true,
+                writable: true
+            });
+            throw error;
         }
     }
 
