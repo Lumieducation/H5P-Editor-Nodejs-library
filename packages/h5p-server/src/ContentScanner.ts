@@ -199,16 +199,14 @@ class SemanticsWalker {
             case 'library': {
                 // If an element contains another library, we have to retrieve
                 // the exact name, and the nested content parameters.
-                if (elementParams.library === undefined) {
+                const library = elementParams?.library;
+                if (library === undefined || library === '') {
                     // Skip if the element is empty. (= unused)
                     return;
                 }
-                const subLibraryName = LibraryName.fromUberName(
-                    elementParams.library,
-                    {
-                        useWhitespace: true
-                    }
-                );
+                const subLibraryName = LibraryName.fromUberName(library, {
+                    useWhitespace: true
+                });
                 const subSemantics =
                     await this.libraryManager.getSemantics(subLibraryName);
                 await this.walkSemanticsRecursive(
