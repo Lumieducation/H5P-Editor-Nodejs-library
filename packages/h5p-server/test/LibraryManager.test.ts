@@ -429,34 +429,39 @@ describe('basic file library manager functionality', () => {
     */
 
     it('reports lock timeouts when installing libraries', async () => {
+        expect.assertions(2);
         await withDir(
             async ({ path: tempDirPath }) => {
+                const storage = new FileLibraryStorage(tempDirPath);
                 const libManager = new LibraryManager(
-                    new FileLibraryStorage(tempDirPath),
+                    storage,
                     undefined,
                     undefined,
                     undefined,
                     undefined,
                     undefined,
                     {
-                        installLibraryLockMaxOccupationTime: 50,
+                        installLibraryLockMaxOccupationTime: 0,
                         installLibraryLockTimeout: 1
                     }
                 );
+                const fixture = `${__dirname}/../../../test/data/libraries/H5P.Example1-1.1`;
 
-                const promises: Promise<ILibraryInstallResult>[] = [];
-                for (let i = 0; i < 100; i++) {
-                    promises.push(
-                        libManager.installFromDirectory(
-                            `${__dirname}/../../../test/data/libraries/H5P.Example1-1.1`,
-                            false
-                        )
-                    );
-                }
-                await expect(Promise.all(promises)).rejects.toThrow(
-                    'server:install-library-lock-timeout'
+                // The first install holds the lock while checking storage.
+                // Start the competing install only after the lock is held.
+                vi.spyOn(storage, 'isInstalled').mockImplementationOnce(
+                    async () => {
+                        await expect(
+                            libManager.installFromDirectory(fixture)
+                        ).rejects.toThrow(
+                            'server:install-library-lock-timeout'
+                        );
+                        return false;
+                    }
                 );
-                await Promise.allSettled(promises);
+                await expect(
+                    libManager.installFromDirectory(fixture)
+                ).resolves.toMatchObject({ type: 'new' });
             },
             { keep: false, unsafeCleanup: true }
         );
