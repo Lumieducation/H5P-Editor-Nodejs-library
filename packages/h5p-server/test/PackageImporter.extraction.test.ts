@@ -44,6 +44,41 @@ it('closes the archive after a failed entry read and reports the stream error', 
     );
 });
 
+it('reports an unreadable compressed entry as an invalid package', async () => {
+    await withDir(
+        async ({ path: directory }) => {
+            const archive = await yauzl.open(fixture);
+            vi.spyOn(yauzl, 'open').mockResolvedValueOnce(archive);
+            const cause = Object.assign(new Error('invalid compressed data'), {
+                code: 'Z_DATA_ERROR'
+            });
+            vi.spyOn(
+                yauzl.Entry.prototype,
+                'openReadStream'
+            ).mockResolvedValueOnce(
+                new Readable({
+                    read() {
+                        this.destroy(cause);
+                    }
+                })
+            );
+            try {
+                await expect(
+                    PackageImporter.extractPackage(fixture, directory, options)
+                ).rejects.toMatchObject({
+                    errorId: 'unable-to-unzip',
+                    httpStatusCode: 400,
+                    cause
+                });
+                expect(archive.isOpen).toBe(false);
+            } finally {
+                await archive.close();
+            }
+        },
+        { unsafeCleanup: true }
+    );
+});
+
 it('prepares the destination before opening an entry reader', async () => {
     await withDir(
         async ({ path: directory }) => {

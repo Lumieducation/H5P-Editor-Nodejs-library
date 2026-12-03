@@ -115,7 +115,27 @@ export default class PackageImporter {
                     await mkdir(path.dirname(writePath), { recursive: true });
                     const readStream = await entry.openReadStream();
                     const writeStream = createWriteStream(writePath);
-                    await promisepipe(readStream, writeStream);
+                    try {
+                        await promisepipe(readStream, writeStream);
+                    } catch (error) {
+                        if (
+                            error?.source === readStream &&
+                            error.originalError?.code === 'Z_DATA_ERROR'
+                        ) {
+                            const invalidPackage = new H5pError(
+                                'unable-to-unzip',
+                                {},
+                                400
+                            );
+                            Object.defineProperty(invalidPackage, 'cause', {
+                                value: error.originalError,
+                                configurable: true,
+                                writable: true
+                            });
+                            throw invalidPackage;
+                        }
+                        throw error;
+                    }
                 }
             }
         } finally {
