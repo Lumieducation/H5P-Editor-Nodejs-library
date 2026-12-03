@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.3](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.2...v11.0.3) (2026-12-03)
+
+### Bug Fixes
+
+- **h5p-server:** close package files when validation rejects ([#4673](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4673)) ([cace26d](https://github.com/Lumieducation/H5P-Nodejs-library/commit/cace26ddbf4c10d7b69878f9b95fe5ccd632b8d6))
+- **h5p-server:** handle empty nested library selections ([#4671](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4671)) ([d48fe4e](https://github.com/Lumieducation/H5P-Nodejs-library/commit/d48fe4e018cad2eda78b6577484fa593f64763eb))
+- **h5p-server:** report malformed content lists during scanning ([#4670](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4670)) ([8c3949f](https://github.com/Lumieducation/H5P-Nodejs-library/commit/8c3949fc74a48ffc8db069bf8b6722f2108a7863))
+- **h5p-server:** report missing parameters in selected libraries ([#4669](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4669)) ([6ef574c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/6ef574c7bb5b8c88f6ea2bbba734d798ad5c0417))
+
 ## [11.0.2](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.1...v11.0.2) (2026-12-03)
 
 ### Bug Fixes
