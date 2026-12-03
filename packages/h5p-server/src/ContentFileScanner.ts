@@ -95,7 +95,7 @@ export class ContentFileScanner extends ContentScanner {
                                 `Found file is a reference to ${element.filePath}`
                             );
                         }
-                        if (params.originalImage) {
+                        if (params?.originalImage) {
                             const originalImageElement = this.pushIfDefined(
                                 results,
                                 this.checkFileElement(
@@ -159,7 +159,7 @@ export class ContentFileScanner extends ContentScanner {
         params: any,
         jsonPath: string
     ): IFileReference {
-        if (!params.path) {
+        if (!params?.path) {
             // Path shouldn't be empty, but we simply ignore the entry in this
             // case.
             return undefined;
