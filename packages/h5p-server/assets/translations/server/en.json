@@ -36,6 +36,7 @@
     "installed-libraries_other": "Added {{count}} new H5P libraries.",
     "installed-libraries_one": "Added {{count}} new H5P library.",
     "invalid-content-folder": "A valid content folder is missing",
+    "invalid-content-list": "The content field at {{path}} must be an array.",
     "invalid-h5p-json-file-2": "The main h5p.json does not conform to the schema ({{reason}})",
     "invalid-h5p-json-file": "A valid main h5p.json file is missing",
     "invalid-language-file-json": "The JSON of the language file {{file}} in the library {{library}} cannot be parsed",

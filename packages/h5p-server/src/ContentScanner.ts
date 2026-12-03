@@ -243,6 +243,13 @@ class SemanticsWalker {
                 }
                 break;
             case 'list': {
+                if (!Array.isArray(elementParams)) {
+                    throw new H5pError(
+                        'invalid-content-list',
+                        { path: currentJsonPath },
+                        400
+                    );
+                }
                 // lists contain one semantic entry, but several content
                 // elements
                 let counter = 0;
