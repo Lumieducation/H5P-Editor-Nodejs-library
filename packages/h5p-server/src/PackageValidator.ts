@@ -13,7 +13,12 @@ import {
     throwErrorsNowRule,
     ValidatorBuilder
 } from './helpers/ValidatorBuilder';
-import { IH5PConfig, ILibraryMetadata, ILibraryName } from './types';
+import {
+    IContentMetadata,
+    IH5PConfig,
+    ILibraryMetadata,
+    ILibraryName
+} from './types';
 import LibraryManager from './LibraryManager';
 import LibraryName from './LibraryName';
 
@@ -96,6 +101,34 @@ export default class PackageValidator {
             return true;
         }
         return false;
+    }
+
+    private static mainLibraryMustBePreloaded(
+        {
+            filenames,
+            jsonData
+        }: { filenames: string[]; jsonData: IContentMetadata },
+        _pathPrefix: string,
+        error: AggregateH5pError
+    ): string[] {
+        const { mainLibrary, preloadedDependencies } = jsonData;
+        if (
+            !preloadedDependencies.some(
+                ({ machineName }) => machineName === mainLibrary
+            )
+        ) {
+            error.addError(
+                new H5pError(
+                    'invalid-h5p-json-file-2',
+                    {
+                        filename: 'h5p.json',
+                        reason: 'mainLibrary must be listed in preloadedDependencies'
+                    },
+                    400
+                )
+            );
+        }
+        return filenames;
     }
 
     /**
@@ -197,11 +230,15 @@ export default class PackageValidator {
                     this.h5pMetadataValidator,
                     'invalid-h5p-json-file-2',
                     'unable-to-parse-package',
-                    undefined,
+                    true,
                     {
                         filename: 'h5p.json'
                     }
                 ),
+                checkContent
+            )
+            .addRuleWhen(
+                PackageValidator.mainLibraryMustBePreloaded,
                 checkContent
             )
             .addRuleWhen(

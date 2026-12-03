@@ -181,6 +181,72 @@ describe('package importer', () => {
         );
     });
 
+    it('rejects content whose main library is absent from preloadedDependencies before installing anything', async () => {
+        await withDir(
+            async ({ path: tmp }) => {
+                const extracted = path.join(tmp, 'extracted');
+                const libraries = path.join(tmp, 'libraries');
+                const content = path.join(tmp, 'content');
+                await Promise.all(
+                    [extracted, libraries, content].map((dir) => mkdir(dir))
+                );
+                await PackageImporter.extractPackage(
+                    path.resolve('test/data/validator/valid2.h5p'),
+                    extracted,
+                    {
+                        includeContent: true,
+                        includeLibraries: true,
+                        includeMetadata: true
+                    }
+                );
+                const manifestPath = path.join(extracted, 'h5p.json');
+                const manifest = JSON.parse(
+                    await readFile(manifestPath, 'utf-8')
+                );
+                manifest.mainLibrary = 'H5P.Unlisted';
+                await writeFile(manifestPath, JSON.stringify(manifest));
+                const archive = path.join(tmp, 'unlisted.h5p');
+                await zipDirectory(extracted, archive);
+
+                const libraryManager = new LibraryManager(
+                    new FileLibraryStorage(libraries)
+                );
+                const permissions = new LaissezFairePermissionSystem();
+                const contentManager = new ContentManager(
+                    new FileContentStorage(content),
+                    permissions
+                );
+                const importer = new PackageImporter(
+                    libraryManager,
+                    new H5PConfig(null),
+                    permissions,
+                    contentManager,
+                    new ContentStorer(contentManager, libraryManager, undefined)
+                );
+                const user = new User();
+                const rejection = {
+                    errorId: 'package-validation-failed',
+                    httpStatusCode: 400,
+                    message: expect.stringContaining(
+                        'mainLibrary must be listed in preloadedDependencies'
+                    )
+                };
+                await expect(
+                    importer.addPackageLibrariesAndTemporaryFiles(archive, user)
+                ).rejects.toMatchObject(rejection);
+                await expect(
+                    importer.addPackageLibrariesAndContent(archive, user)
+                ).rejects.toMatchObject(rejection);
+                expect(await readdir(libraries)).toEqual([]);
+                expect(await readdir(content)).toEqual([]);
+                await expect(
+                    importer.installLibrariesFromPackage(archive)
+                ).resolves.toHaveLength(1);
+            },
+            { unsafeCleanup: true }
+        );
+    });
+
     it('rejects content if libraries are missing', async () => {
         await withDir(
             async ({ path: tmpDirPath }) => {
