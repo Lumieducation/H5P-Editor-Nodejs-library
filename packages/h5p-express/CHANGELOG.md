@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.1](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.0...v11.0.1) (2026-12-03)
+
+**Note:** Version bump only for package @lumieducation/h5p-express
+
+
+
+
+
 # [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
 
 - feat(h5p-server)!: reject packages with unsatisfied library dependencies (#4625) ([13f700a](https://github.com/Lumieducation/H5P-Nodejs-library/commit/13f700aebbe4fa68f4c065645d3abf1a2f5b7ef3)), closes [#4625](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4625)

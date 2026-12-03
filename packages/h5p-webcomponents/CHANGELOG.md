@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.1](https://github.com/Lumieducation/h5p-webcomponents/compare/v11.0.0...v11.0.1) (2026-12-03)
+
+**Note:** Version bump only for package @lumieducation/h5p-webcomponents
+
+
+
+
+
 # [11.0.0](https://github.com/Lumieducation/h5p-webcomponents/compare/v10.0.4...v11.0.0) (2026-12-02)
 
 ### Bug Fixes
