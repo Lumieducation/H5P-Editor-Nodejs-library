@@ -1,5 +1,6 @@
 {
     "api-version-unsupported": "The system was unable to install the {{component}} component from the package, it requires a newer version of the H5P plugin. This site is currently running version {{current}}, whereas the required version is {{required}} or higher. You should consider upgrading and then try again.",
+    "content-text-invalid-type": "The content field at {{path}} must contain text.",
     "content-group-null": "The content group at {{path}} cannot be null.",
     "content-file-missing": "File {{filename}} does not exist in {{contentId}}",
     "content-hub-download-error-with-message": "There was an error connecting to the H5P Content Hub ({{message}}). Please try again later.",

@@ -88,6 +88,50 @@ describe('SemanticsEnforcer', () => {
         });
     }
 
+    it.each([
+        { value: ['caption'], tags: undefined },
+        { value: { caption: 'text' }, tags: ['strong'] }
+    ])(
+        'reports the path of a structured value in a text field',
+        async ({ value, tags }) => {
+            const enforcer = prepare([
+                {
+                    name: 'entries',
+                    type: 'list',
+                    field: { name: 'caption', type: 'text', tags }
+                }
+            ]);
+            await expect(
+                enforcer.enforceSemanticStructure(
+                    { entries: [value] },
+                    {
+                        machineName: 'H5P.Example',
+                        majorVersion: 1,
+                        minorVersion: 0
+                    }
+                )
+            ).rejects.toMatchObject({
+                errorId: 'content-text-invalid-type',
+                httpStatusCode: 400,
+                replacements: { path: '$.entries[0]' }
+            });
+        }
+    );
+
+    it('preserves existing handling for null and numeric text', async () => {
+        const enforcer = prepare([
+            { name: 'caption', type: 'text' },
+            { name: 'amount', type: 'text' }
+        ]);
+        const params = { caption: null, amount: 42 };
+        await enforcer.enforceSemanticStructure(params, {
+            machineName: 'H5P.Example',
+            majorVersion: 1,
+            minorVersion: 0
+        });
+        expect(params).toEqual({ caption: '', amount: '42' });
+    });
+
     it('leaves harmless text as it is', async () => {
         await compare('Hello world!', 'Hello world!');
     });

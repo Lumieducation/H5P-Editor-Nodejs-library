@@ -3,6 +3,7 @@
 import sanitizeHtml from 'sanitize-html';
 
 import { ContentScanner } from './ContentScanner';
+import H5pError from './helpers/H5pError';
 import LibraryManager from './LibraryManager';
 import Logger from './helpers/Logger';
 import { ILibraryName, ISemanticsEntry } from './types';
@@ -143,6 +144,13 @@ export default class SemanticsEnforcer {
         // - report errors to user
 
         log.debug('Checking contents of text entry');
+        if (params !== null && typeof params === 'object') {
+            throw new H5pError(
+                'content-text-invalid-type',
+                { path: jsonPath },
+                400
+            );
+        }
         let newText: string = params;
         if (!newText) {
             newText = '';
