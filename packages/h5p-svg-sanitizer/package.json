@@ -1,6 +1,6 @@
 {
     "name": "@lumieducation/h5p-svg-sanitizer",
-    "version": "11.0.1",
+    "version": "11.0.2",
     "engines": {
         "node": ">=22.12.0",
         "npm": ">=9.0.0"
@@ -28,7 +28,7 @@
         }
     ],
     "dependencies": {
-        "@lumieducation/h5p-server": "^11.0.1",
+        "@lumieducation/h5p-server": "^11.0.2",
         "dompurify": "^3.2.3",
         "jsdom": "^28.1.0"
     },

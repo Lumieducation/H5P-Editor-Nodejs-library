@@ -1,6 +1,6 @@
 {
     "name": "@lumieducation/h5p-server",
-    "version": "11.0.1",
+    "version": "11.0.2",
     "engines": {
         "node": ">=22.12.0",
         "npm": ">=9.0.0"

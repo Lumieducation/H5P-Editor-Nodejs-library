@@ -3,12 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.2](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.1...v11.0.2) (2026-12-03)
+
+### Bug Fixes
+
+- **h5p-server:** classify invalid compressed entry data on import ([#4696](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4696)) ([c207c6c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/c207c6c9fa3eca76e258ab57fbe577e24c1b58d3))
+- **h5p-server:** report structured values in text fields ([#4699](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4699)) ([9e242e8](https://github.com/Lumieducation/H5P-Nodejs-library/commit/9e242e89b030c6b5f69492e6cf5fcaa8721977fa))
+- **h5p-server:** skip null media references during file discovery ([#4697](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4697)) ([8682eb3](https://github.com/Lumieducation/H5P-Nodejs-library/commit/8682eb3f823b7cfac9e68c489bae1bd2075d4fb1))
+- **h5p-server:** validate the main library reference before import ([#4674](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4674)) ([4110a36](https://github.com/Lumieducation/H5P-Nodejs-library/commit/4110a362fce0fcf4a2683824f6123ef22bd921ba))
+- **release:** preserve the GitHub identity in npm provenance ([#4701](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4701)) [skip ci] ([8194284](https://github.com/Lumieducation/H5P-Nodejs-library/commit/8194284d08eeb82dd0315eac1e69f7dfcb6940c1))
+
 ## [11.0.1](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.0...v11.0.1) (2026-12-03)
 
 ### Bug Fixes
 
-* **ContentScanner:** report the location of a null content group ([#4685](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4685)) ([92322a2](https://github.com/Lumieducation/H5P-Nodejs-library/commit/92322a24c85e8809945168f7a327dd2664a945fd))
-
+- **ContentScanner:** report the location of a null content group ([#4685](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4685)) ([92322a2](https://github.com/Lumieducation/H5P-Nodejs-library/commit/92322a24c85e8809945168f7a327dd2664a945fd))
 
 # [11.0.0](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v10.0.4...v11.0.0) (2026-12-02)
 
