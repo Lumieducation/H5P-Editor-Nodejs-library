@@ -30,9 +30,9 @@ case $3 in
         ;;
     publish)
         [[ " $* " == *' from-package '* ]]
-        [[ $GITHUB_SHA == "$(git rev-parse HEAD)" ]]
-        [[ $GITHUB_REF == "refs/tags/$(git describe --exact-match HEAD)" ]]
-        echo "$GITHUB_SHA" >> "$RELEASE_TEST_STATE/publish"
+        [[ $GITHUB_REF == refs/heads/master ]]
+        [[ $GITHUB_SHA == "$DISPATCH_SHA" ]]
+        git rev-parse HEAD >> "$RELEASE_TEST_STATE/publish"
         ;;
     *) exit 2 ;;
 esac
@@ -99,6 +99,7 @@ git clone -q "$fixture/origin.git" "$fixture/recovery"
 cd "$fixture/recovery"
 rm "$RELEASE_TEST_STATE/release-v11.0.0"
 GITHUB_SHA=$(git rev-parse HEAD)
+export DISPATCH_SHA=$GITHUB_SHA
 PUBLISH_TAG=v11.0.0
 SOURCE_SHA=$GITHUB_SHA
 if bash "$release_script"; then

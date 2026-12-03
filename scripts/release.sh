@@ -42,10 +42,9 @@ else
 fi
 
 test "$tag" = "v$(node -p "require('./lerna.json').version")"
-# libnpmpublish takes its source dependency from these two variables. Keep
-# the workflow identity and run URL, and identify the actual tagged source.
-GITHUB_REF="refs/tags/$tag" GITHUB_SHA="$(git rev-parse HEAD)" \
-    npx --no-install lerna publish from-package --yes
+# npm checks the workflow ref and SHA against GitHub's signed identity.
+# Lerna records the checked-out release commit separately in each package's gitHead.
+npx --no-install lerna publish from-package --yes
 
 if draft=$(gh release view "$tag" --json isDraft --jq '.isDraft'); then
     if [[ $draft == true ]]; then
