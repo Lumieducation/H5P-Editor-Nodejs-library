@@ -58,6 +58,7 @@
     "library-used": "The library {{library}} cannot be deleted as it is still in use.",
     "malformed-request": "The request sent by the client is malformed: {{error}}",
     "missing-h5p-extension": "The file you uploaded is not a valid HTML5 Package (It does not have the .h5p file extension)",
+    "missing-library-params": "The selected library is missing its parameters at {{path}}.",
     "missing-main-library": "Missing main library {{library}}",
     "missing-required-library": "Missing required library {{library}}",
     "multipart-ranges-unsupported": "Multipart range requests are not supported on this server.",
