@@ -61,6 +61,42 @@ describe('ContentFileScanner', () => {
         };
     }
 
+    it('skips empty file selections and keeps sibling references', async () => {
+        const manager = new LibraryManager(
+            new FileLibraryStorage('test/data/libraries')
+        );
+        vi.spyOn(manager, 'getSemantics').mockResolvedValue([
+            { name: 'file', type: 'file' },
+            { name: 'image', type: 'image' },
+            { name: 'audio', type: 'audio' },
+            { name: 'video', type: 'video' },
+            { name: 'cover', type: 'image' }
+        ]);
+        const scanner = new ContentFileScanner(manager);
+        const references = await scanner.scanForFiles(
+            {
+                file: null,
+                image: null,
+                audio: [null, { path: 'audio/track.mp3#tmp' }],
+                video: [null, { path: 'video/clip.mp4' }],
+                cover: { originalImage: { path: 'images/original.png' } }
+            },
+            { machineName: 'Example.Media', majorVersion: 1, minorVersion: 0 }
+        );
+
+        expect(
+            references.map((ref) => [
+                ref.filePath,
+                ref.context.jsonPath,
+                ref.temporary
+            ])
+        ).toEqual([
+            ['audio/track.mp3', '$.audio[1]', true],
+            ['video/clip.mp4', '$.video[1]', false],
+            ['images/original.png', '$.cover.originalImage', false]
+        ]);
+    });
+
     it('finds the image in H5P.Blanks example', async () => {
         await withDir(
             async ({ path: tmpDirPath }) => {
