@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.3...v11.0.4) (2026-12-04)
+
+### Bug Fixes
+
+- **h5p-server:** classify short decompressed ZIP entries ([#4702](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4702)) ([38a0845](https://github.com/Lumieducation/H5P-Nodejs-library/commit/38a0845ef83886142fbb30a8561cea6a20c7f92e))
+- **webcomponents:** preserve editor frame height across opaque origins ([#4703](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4703)) ([75ca9f1](https://github.com/Lumieducation/H5P-Nodejs-library/commit/75ca9f11884075778fafa0d4b66fa04fabba4f5a))
+- **webcomponents:** show reload guidance when editor scripts fail ([#4704](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4704)) ([c00c472](https://github.com/Lumieducation/H5P-Nodejs-library/commit/c00c47205147bedaa93850bd0f80ae26f9b6d87d))
+
 ## [11.0.3](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.2...v11.0.3) (2026-12-03)
 
 ### Bug Fixes

@@ -1,6 +1,6 @@
 {
     "name": "@lumieducation/h5p-clamav-scanner",
-    "version": "11.0.3",
+    "version": "11.0.4",
     "engines": {
         "node": ">=22.12.0",
         "npm": ">=9.0.0"
@@ -28,7 +28,7 @@
         }
     ],
     "dependencies": {
-        "@lumieducation/h5p-server": "^11.0.3",
+        "@lumieducation/h5p-server": "^11.0.4",
         "clamscan": "^2.4.0",
         "ts-deepmerge": "^8.0.0"
     },
