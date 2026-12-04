@@ -376,8 +376,9 @@ export class H5PEditorComponent extends HTMLElement {
             return;
         }
 
-        // Reset DOM tree inside component.
-        this.root.innerHTML = '';
+        const scriptLoadAlert = document.createElement('div');
+        scriptLoadAlert.setAttribute('role', 'alert');
+        this.root.replaceChildren(scriptLoadAlert);
 
         // We have to prevent H5P from initializing when the h5p.js file is
         // loaded.
@@ -397,10 +398,17 @@ export class H5PEditorComponent extends HTMLElement {
         // As the editor adds an iframe anyway and styles don't really matter, we
         // only add the global editor scripts to the whole page, but not the styles
         // (to avoid side effects).
-        await addScripts(
-            editorModel.scripts,
-            document.getElementsByTagName('head')[0]
-        );
+        try {
+            await addScripts(
+                editorModel.scripts,
+                document.getElementsByTagName('head')[0]
+            );
+        } catch (error) {
+            scriptLoadAlert.textContent =
+                'The H5P editor scripts could not be loaded. Reload the page to try again.';
+            throw error;
+        }
+        scriptLoadAlert.remove();
 
         // Create the necessary DOM tree.
         const h5pCreateDiv = document.createElement('div');
