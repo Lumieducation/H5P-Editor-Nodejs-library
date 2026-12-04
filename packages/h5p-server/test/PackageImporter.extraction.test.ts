@@ -1,8 +1,10 @@
 import { mkdir, readFile, writeFile } from 'fs/promises';
 import path from 'path';
 import { Readable } from 'stream';
+import { buffer } from 'stream/consumers';
 import { withDir } from 'tmp-promise';
 import yauzl from 'yauzl-promise';
+import yazl from 'yazl';
 
 import PackageImporter from '../src/PackageImporter';
 
@@ -74,6 +76,34 @@ it('reports an unreadable compressed entry as an invalid package', async () => {
             } finally {
                 await archive.close();
             }
+        },
+        { unsafeCleanup: true }
+    );
+});
+
+it('reports a short decompressed entry as an invalid package', async () => {
+    await withDir(
+        async ({ path: directory }) => {
+            const zip = new yazl.ZipFile();
+            zip.addBuffer(Buffer.from('{}'), 'content/content.json');
+            zip.end();
+            const archive = await buffer(zip.outputStream);
+            // One entry, no archive comment: the end record points to its central header.
+            const centralHeader = archive.readUInt32LE(archive.length - 6);
+            archive.writeUInt32LE(12, centralHeader + 24);
+            const archivePath = path.join(directory, 'short.h5p');
+            await writeFile(archivePath, archive);
+
+            await expect(
+                PackageImporter.extractPackage(archivePath, directory, options)
+            ).rejects.toMatchObject({
+                errorId: 'unable-to-unzip',
+                httpStatusCode: 400,
+                cause: {
+                    message:
+                        'Not enough bytes in the stream. Expected 12, got only 2.'
+                }
+            });
         },
         { unsafeCleanup: true }
     );
