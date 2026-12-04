@@ -118,9 +118,13 @@ export default class PackageImporter {
                     try {
                         await promisepipe(readStream, writeStream);
                     } catch (error) {
+                        const cause = error?.originalError;
                         if (
                             error?.source === readStream &&
-                            error.originalError?.code === 'Z_DATA_ERROR'
+                            (cause?.code === 'Z_DATA_ERROR' ||
+                                /^Not enough bytes in the stream\. Expected \d+, got only \d+\.$/.test(
+                                    cause?.message
+                                ))
                         ) {
                             const invalidPackage = new H5pError(
                                 'unable-to-unzip',
@@ -128,7 +132,7 @@ export default class PackageImporter {
                                 400
                             );
                             Object.defineProperty(invalidPackage, 'cause', {
-                                value: error.originalError,
+                                value: cause,
                                 configurable: true,
                                 writable: true
                             });
