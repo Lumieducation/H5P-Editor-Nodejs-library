@@ -1,5 +1,40 @@
+import type { H5PEditorComponent } from '@lumieducation/h5p-webcomponents';
 import { test, expect, seedRestExampleLibrary } from '../fixtures';
 import RestExampleAppPage from '../pages/RestExampleAppPage';
+
+test('keeps the editor height while its frame has an opaque origin', async ({
+    page
+}) => {
+    await page.goto('/');
+    const heights = await page.evaluate(async () => {
+        await customElements.whenDefined('h5p-editor');
+        const editor = document.createElement(
+            'h5p-editor'
+        ) as H5PEditorComponent;
+        document.body.append(editor);
+        const frame = document.createElement('iframe');
+        frame.className = 'h5p-editor-iframe';
+        editor.append(frame);
+
+        async function resize(height: number, opaque: boolean) {
+            frame.toggleAttribute('sandbox', opaque);
+            const loaded = new Promise<void>((resolve) => {
+                frame.addEventListener('load', () => resolve(), { once: true });
+            });
+            frame.srcdoc = `<body style="margin: 0; height: ${height}px"></body>`;
+            await loaded;
+            editor.resize();
+            return frame.style.height;
+        }
+
+        return [
+            await resize(240, false),
+            await resize(360, true),
+            await resize(480, false)
+        ];
+    });
+    expect(heights).toEqual(['240px', '240px', '480px']);
+});
 
 test('shows a load error when the editor endpoint returns a null model', async ({
     page
