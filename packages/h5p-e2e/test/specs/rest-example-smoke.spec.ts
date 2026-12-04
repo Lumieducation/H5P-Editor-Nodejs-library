@@ -1,4 +1,5 @@
 import { test, expect, seedRestExampleLibrary } from '../fixtures';
+import { test as scriptFailureTest } from '@playwright/test';
 import RestExampleAppPage from '../pages/RestExampleAppPage';
 
 test('shows a load error when the editor endpoint returns a null model', async ({
@@ -16,6 +17,51 @@ test('shows a load error when the editor endpoint returns a null model', async (
         'Error loading H5P content from server: No editor model was returned.'
     );
 });
+
+scriptFailureTest(
+    'shows reload guidance when an editor script cannot load',
+    async ({ page }) => {
+        const app = new RestExampleAppPage(page);
+        await page.route('**/login', (route) =>
+            route.fulfill({ json: { name: 'Test teacher' } })
+        );
+        await page.route('**/h5p', (route) => route.fulfill({ json: [] }));
+        await page.route('**/h5p/*/edit', (route) =>
+            route.fulfill({
+                json: { integration: {}, scripts: ['/unavailable-editor.js'] }
+            })
+        );
+        await page.route('**/unavailable-editor.js', (route) =>
+            route.fulfill({
+                status: 503,
+                contentType: 'text/javascript',
+                body: ''
+            })
+        );
+
+        await app.goto();
+        await app.loginAs('Teacher 1');
+        const failedScript = page.evaluate(
+            () =>
+                new Promise<string>((resolve) =>
+                    window.addEventListener(
+                        'unhandledrejection',
+                        ({ reason }) =>
+                            resolve(new URL(reason.target.src).pathname),
+                        { once: true }
+                    )
+                )
+        );
+        await app.createNewContent();
+        expect(await failedScript).toBe('/unavailable-editor.js');
+
+        await expect(
+            app.newContentItem().locator('h5p-editor').getByRole('alert')
+        ).toHaveText(
+            'The H5P editor scripts could not be loaded. Reload the page to try again.'
+        );
+    }
+);
 
 /**
  * Smoke-tests `packages/h5p-rest-example-server` +
