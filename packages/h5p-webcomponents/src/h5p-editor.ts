@@ -196,15 +196,12 @@ export class H5PEditorComponent extends HTMLElement {
      * resized, e.g. because the some
      */
     public resize = (): void => {
-        const h5pEditorIframe = this.querySelector(
-            '.h5p-editor-iframe'
-        ) as HTMLIFrameElement;
-        if (h5pEditorIframe) {
-            const newHeight =
-                h5pEditorIframe.contentWindow?.document?.body?.scrollHeight;
-            if (newHeight !== undefined) {
-                h5pEditorIframe.style.height = `${h5pEditorIframe.contentWindow.document.body.scrollHeight.toString()}px`;
-            }
+        const frame =
+            this.querySelector<HTMLIFrameElement>('.h5p-editor-iframe');
+        // A cross-origin frame has no accessible contentDocument.
+        const height = frame?.contentDocument?.body?.scrollHeight;
+        if (frame && height !== undefined) {
+            frame.style.height = `${height}px`;
         }
     };
 
