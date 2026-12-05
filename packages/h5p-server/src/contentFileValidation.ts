@@ -217,7 +217,13 @@ function validateContentBytes(data: Buffer, ext: string, label: string): void {
         log.info(
             `File content mismatch: ${label} claims to be .${ext} but detected as ${detectedExtensions.join(', ')}. Rejecting file.`
         );
-        throw new H5pError('upload-validation-error', {}, 400);
+        throw new H5pError(
+            'upload-validation-error',
+            {},
+            400,
+            undefined,
+            'file-type-mismatch'
+        );
     }
 
     // magic-bytes.js returned nothing — file may be text-based
