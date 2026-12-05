@@ -47,6 +47,35 @@ describe('validateFileContent', () => {
         await expect(validateFileContent(filePath)).resolves.toBeUndefined();
     });
 
+    it('reports a recognized file type with a mismatched extension', async () => {
+        const gif = Buffer.from('GIF89a', 'ascii');
+        const filePath = path.join(tmpDir, 'image.jpg');
+        await writeFile(filePath, gif);
+
+        const mismatch = {
+            errorId: 'upload-validation-error',
+            message: 'upload-validation-error',
+            httpStatusCode: 400,
+            clientErrorId: 'file-type-mismatch',
+            replacements: {}
+        };
+        await expect(validateFileContent(filePath)).rejects.toMatchObject(
+            mismatch
+        );
+        await expect(
+            validateBufferContent(gif, 'image.jpg')
+        ).rejects.toMatchObject(mismatch);
+        await expect(
+            validateBufferContent(gif, 'image.gif')
+        ).resolves.toBeUndefined();
+        await expect(validateBufferContent(gif, 'image')).rejects.toMatchObject(
+            {
+                errorId: 'upload-validation-error',
+                clientErrorId: undefined
+            }
+        );
+    });
+
     it('rejects XML file renamed to .png', async () => {
         const filePath = path.join(tmpDir, 'malicious.png');
         await writeFile(filePath, '<?xml version="1.0"?><svg></svg>');
