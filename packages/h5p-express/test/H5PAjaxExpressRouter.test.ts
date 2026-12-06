@@ -195,6 +195,20 @@ describe('Express Ajax endpoint adapter', () => {
         expect(res.status).toBe(404);
     });
 
+    it.each(['files', 'libraries', 'translations', 'filter'])(
+        'returns a malformed request response when %s has no parsed body',
+        async (action) => {
+            const response = await supertest(app)
+                .post('/ajax')
+                .query({ action });
+            expect(response.status).toBe(400);
+            expect(response.body).toMatchObject({
+                success: false,
+                message: 'malformed-request'
+            });
+        }
+    );
+
     it('should return the list of installed libraries', async () => {
         await h5pEditor.packageImporter.installLibrariesFromPackage(
             path.resolve('test/data/validator/valid2.h5p')

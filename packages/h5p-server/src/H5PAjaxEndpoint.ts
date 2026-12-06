@@ -477,6 +477,7 @@ export default class H5PAjaxEndpoint {
         | { height?: number; mime: string; path: string; width?: number }
         | ILibraryOverviewForClient[]
     > => {
+        const hasBody = body !== null && typeof body === 'object';
         let updatedLibCount: number;
         let installedLibCount: number;
 
@@ -500,7 +501,11 @@ export default class H5PAjaxEndpoint {
 
         switch (action) {
             case 'libraries':
-                if (!('libraries' in body) || !Array.isArray(body.libraries)) {
+                if (
+                    !hasBody ||
+                    !('libraries' in body) ||
+                    !Array.isArray(body.libraries)
+                ) {
                     throw new H5pError(
                         'malformed-request',
                         {
@@ -516,7 +521,11 @@ export default class H5PAjaxEndpoint {
                     language
                 );
             case 'translations':
-                if (!('libraries' in body) || !Array.isArray(body.libraries)) {
+                if (
+                    !hasBody ||
+                    !('libraries' in body) ||
+                    !Array.isArray(body.libraries)
+                ) {
                     throw new H5pError(
                         'malformed-request',
                         {
@@ -534,7 +543,7 @@ export default class H5PAjaxEndpoint {
                     )
                 );
             case 'files': {
-                if (!('field' in body)) {
+                if (!hasBody || !('field' in body)) {
                     throw new H5pError(
                         'malformed-request',
                         {
@@ -565,7 +574,7 @@ export default class H5PAjaxEndpoint {
                 );
             }
             case 'filter': {
-                if (!('libraryParameters' in body)) {
+                if (!hasBody || !('libraryParameters' in body)) {
                     throw new H5pError(
                         'malformed-request',
                         {
