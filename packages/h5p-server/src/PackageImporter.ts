@@ -124,6 +124,9 @@ export default class PackageImporter {
                             (cause?.code === 'Z_DATA_ERROR' ||
                                 /^Not enough bytes in the stream\. Expected \d+, got only \d+\.$/.test(
                                     cause?.message
+                                ) ||
+                                /^Too many bytes in the stream\. Expected \d+, got at least \d+\.$/.test(
+                                    cause?.message
                                 ))
                         ) {
                             const invalidPackage = new H5pError(
