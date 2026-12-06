@@ -171,7 +171,7 @@ export default class TemporaryFileManager {
                 `User tried to display a file from a content object without proper permissions.`
             );
             throw new H5pError(
-                'h5p-server:temporary-file-missing-delete-permission',
+                'h5p-server:temporary-file-missing-view-permission',
                 {},
                 403
             );

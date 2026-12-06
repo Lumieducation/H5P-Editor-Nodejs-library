@@ -13,6 +13,35 @@ import { LaissezFairePermissionSystem } from '../src';
 import User from './User';
 
 describe('TemporaryFileManager', () => {
+    it('reports a denied temporary stream as a view permission error', async () => {
+        await withDir(
+            async ({ path: tempDir }) => {
+                const storage = new DirectoryTemporaryFileStorage(tempDir);
+                const read = vi.spyOn(storage, 'getFileStream');
+                const permissions = new LaissezFairePermissionSystem();
+                vi.spyOn(
+                    permissions,
+                    'checkForTemporaryFile'
+                ).mockResolvedValue(false);
+                const manager = new TemporaryFileManager(
+                    storage,
+                    new H5PConfig(null),
+                    permissions
+                );
+
+                await expect(
+                    manager.getFileStream('example.jpg', new User())
+                ).rejects.toMatchObject({
+                    errorId:
+                        'h5p-server:temporary-file-missing-view-permission',
+                    httpStatusCode: 403
+                });
+                expect(read).not.toHaveBeenCalled();
+            },
+            { unsafeCleanup: true }
+        );
+    });
+
     it('stores files and lets you retrieve them', async () => {
         const config = new H5PConfig(null);
         config.temporaryFileLifetime = 100000;
