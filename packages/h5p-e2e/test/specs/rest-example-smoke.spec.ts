@@ -7,7 +7,7 @@ test('keeps the editor height while its frame has an opaque origin', async ({
     page
 }) => {
     await page.goto('/');
-    const heights = await page.evaluate(async () => {
+    const measurements = await page.evaluate(async () => {
         await customElements.whenDefined('h5p-editor');
         const editor = document.createElement(
             'h5p-editor'
@@ -18,14 +18,18 @@ test('keeps the editor height while its frame has an opaque origin', async ({
         editor.append(frame);
 
         async function resize(height: number, opaque: boolean) {
-            frame.toggleAttribute('sandbox', opaque);
+            if (opaque) {
+                frame.sandbox.add('allow-scripts');
+            } else {
+                frame.removeAttribute('sandbox');
+            }
             const loaded = new Promise<void>((resolve) => {
                 frame.addEventListener('load', () => resolve(), { once: true });
             });
             frame.srcdoc = `<body style="margin: 0; height: ${height}px"></body>`;
             await loaded;
             editor.resize();
-            return frame.style.height;
+            return [frame.style.height, frame.contentDocument !== null];
         }
 
         return [
@@ -34,7 +38,11 @@ test('keeps the editor height while its frame has an opaque origin', async ({
             await resize(480, false)
         ];
     });
-    expect(heights).toEqual(['240px', '240px', '480px']);
+    expect(measurements).toEqual([
+        ['240px', true],
+        ['240px', false],
+        ['480px', true]
+    ]);
 });
 
 test('shows a load error when the editor endpoint returns a null model', async ({
