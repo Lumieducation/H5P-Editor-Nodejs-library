@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.6](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.5...v11.0.6) (2026-12-06)
+
+### Bug Fixes
+
+- **h5p-server:** return 400 for disallowed editor file extensions ([#4709](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4709)) ([bcde0dd](https://github.com/Lumieducation/H5P-Nodejs-library/commit/bcde0dd13090d1fd8fef03aa7ca10d9f9cec02e0))
+- **webcomponents:** wait for editor script dependencies ([#4708](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4708)) ([269f6b9](https://github.com/Lumieducation/H5P-Nodejs-library/commit/269f6b952cddb074037dcdd8bcbc6b2743fab7ba))
+
 ## [11.0.4](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.3...v11.0.4) (2026-12-04)
 
 ### Bug Fixes

@@ -1,6 +1,6 @@
 {
     "name": "@lumieducation/h5p-express",
-    "version": "11.0.5",
+    "version": "11.0.6",
     "engines": {
         "node": ">=22.12.0",
         "npm": ">=9.0.0"
@@ -47,7 +47,7 @@
         }
     ],
     "dependencies": {
-        "@lumieducation/h5p-server": "^11.0.5",
+        "@lumieducation/h5p-server": "^11.0.6",
         "express": "5.2.1"
     },
     "main": "./build/index.js",

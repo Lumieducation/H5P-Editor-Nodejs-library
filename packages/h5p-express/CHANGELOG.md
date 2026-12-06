@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.6](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.5...v11.0.6) (2026-12-06)
+
+### Bug Fixes
+
+- **express:** forward errors after download headers are sent ([#4710](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4710)) ([b95567b](https://github.com/Lumieducation/H5P-Nodejs-library/commit/b95567bb846541b312db57c06cd0e50608449b75))
+- **server:** handle missing AJAX request bodies ([#4707](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4707)) ([95e1be2](https://github.com/Lumieducation/H5P-Nodejs-library/commit/95e1be24d4f1e5661bf77ee0d49825fcf2a007bb))
+
 ## [11.0.5](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.4...v11.0.5) (2026-12-05)
 
 **Note:** Version bump only for package @lumieducation/h5p-express

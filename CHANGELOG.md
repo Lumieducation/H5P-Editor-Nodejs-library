@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.6](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.5...v11.0.6) (2026-12-06)
+
+### Bug Fixes
+
+- **express:** forward errors after download headers are sent ([#4710](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4710)) ([b95567b](https://github.com/Lumieducation/H5P-Nodejs-library/commit/b95567bb846541b312db57c06cd0e50608449b75))
+- **h5p-server:** expose HTTP error status to middleware ([#4711](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4711)) ([77f2d4c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/77f2d4ca569427df79a0b2b321558440c67476dd))
+- **h5p-server:** report view permission for denied temporary streams ([#4713](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4713)) ([6ee22ed](https://github.com/Lumieducation/H5P-Nodejs-library/commit/6ee22ed08041e54fdcb16de9a75637bc22107c9e))
+- **h5p-server:** return 400 for disallowed editor file extensions ([#4709](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4709)) ([bcde0dd](https://github.com/Lumieducation/H5P-Nodejs-library/commit/bcde0dd13090d1fd8fef03aa7ca10d9f9cec02e0))
+- **server:** abort package exports on entry stream failures ([#4714](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4714)) ([0b0835c](https://github.com/Lumieducation/H5P-Nodejs-library/commit/0b0835c93dcdf5a7d2df336bca56d0de2df2dd40))
+- **server:** classify excess bytes in ZIP entries ([#4706](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4706)) ([a6850d0](https://github.com/Lumieducation/H5P-Nodejs-library/commit/a6850d05509e22e94cebb484376e4a2e0ed0fecb))
+- **server:** handle missing AJAX request bodies ([#4707](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4707)) ([95e1be2](https://github.com/Lumieducation/H5P-Nodejs-library/commit/95e1be24d4f1e5661bf77ee0d49825fcf2a007bb))
+- **webcomponents:** wait for editor script dependencies ([#4708](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4708)) ([269f6b9](https://github.com/Lumieducation/H5P-Nodejs-library/commit/269f6b952cddb074037dcdd8bcbc6b2743fab7ba))
+
 ## [11.0.5](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.4...v11.0.5) (2026-12-05)
 
 ### Bug Fixes

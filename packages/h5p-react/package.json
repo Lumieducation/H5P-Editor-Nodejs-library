@@ -1,6 +1,6 @@
 {
     "name": "@lumieducation/h5p-react",
-    "version": "11.0.5",
+    "version": "11.0.6",
     "engines": {
         "node": ">=22.12.0",
         "npm": ">=9.0.0"
@@ -26,11 +26,11 @@
         }
     ],
     "dependencies": {
-        "@lumieducation/h5p-webcomponents": "^11.0.5",
+        "@lumieducation/h5p-webcomponents": "^11.0.6",
         "react": "19.3.0"
     },
     "devDependencies": {
-        "@lumieducation/h5p-server": "^11.0.5",
+        "@lumieducation/h5p-server": "^11.0.6",
         "@types/react": "19.3.0"
     },
     "files": [
