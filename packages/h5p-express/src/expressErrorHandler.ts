@@ -52,6 +52,10 @@ export const catchAndPassOnErrors =
         res: Response,
         next: NextFunction
     ): Promise<void> => {
+        if (res.headersSent) {
+            next(err);
+            return;
+        }
         let statusCode = 500;
         let statusText: string;
         let detailsList;

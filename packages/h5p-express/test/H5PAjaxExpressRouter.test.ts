@@ -190,6 +190,31 @@ describe('Express Ajax endpoint adapter', () => {
         expect(res.status).toBe(200);
     });
 
+    it('passes on the export error when a download has already started', async () => {
+        const failure = new Error('storage read failed');
+        vi.spyOn(h5pEditor, 'exportContent').mockImplementationOnce(
+            async (_id, output) => {
+                output.write('partial download');
+                throw failure;
+            }
+        );
+        let delegatedError: Error;
+        const handleError: express.ErrorRequestHandler = (
+            err,
+            req,
+            res,
+            next
+        ) => {
+            delegatedError = err;
+            res.end();
+        };
+        app.use(handleError);
+
+        const response = await supertest(app).get('/download/example');
+        expect(delegatedError).toBe(failure);
+        expect(response.text).toBe('partial download');
+    });
+
     it('should return 404 when downloading unknown packages', async () => {
         const res = await supertest(app).get(`/download/invalid`);
         expect(res.status).toBe(404);
