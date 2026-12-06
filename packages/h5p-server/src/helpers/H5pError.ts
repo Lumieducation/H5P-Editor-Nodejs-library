@@ -6,6 +6,11 @@
  * DO NOT USE THIS CLASS FOR INTERNAL ERRORS SENT TO THE DEVELOPER!
  */
 export default class H5pError extends Error {
+    /** HTTP middleware reads statusCode when handling errors. */
+    public get statusCode(): number {
+        return this.httpStatusCode;
+    }
+
     constructor(
         public errorId: string,
         public replacements: { [key: string]: string | string[] } = {},
