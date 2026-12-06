@@ -730,10 +730,14 @@ export default class H5PEditor {
         const extension = path.extname(file.name).toLowerCase();
         const cleanExtension = extension.length > 1 ? extension.substr(1) : '';
         if (!this.config.contentWhitelist.split(' ').includes(cleanExtension)) {
-            throw new H5pError('not-in-whitelist', {
-                filename: file.name,
-                'files-allowed': this.config.contentWhitelist
-            });
+            throw new H5pError(
+                'not-in-whitelist',
+                {
+                    filename: file.name,
+                    'files-allowed': this.config.contentWhitelist
+                },
+                400
+            );
         }
 
         // We discard the old filename and construct a new one

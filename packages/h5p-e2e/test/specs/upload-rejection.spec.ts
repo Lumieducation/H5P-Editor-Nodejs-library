@@ -32,10 +32,6 @@ const imagePath = path.join(
 interface IUploadRejectionCase {
     name: string;
     expectedMessage: string;
-    /** Both cases here happen to be 400s - see `contentFileValidation.ts`'s
-     * `upload-validation-error` - but the server does not use the same
-     * status for every rejection reason (e.g. `not-in-whitelist` is a 500),
-     * so this is tracked per case rather than assumed. */
     expectedStatus: number;
     buildFixture(dir: string): Promise<string>;
 }

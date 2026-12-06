@@ -130,6 +130,42 @@ describe('H5PEditor', () => {
         }
     };
 
+    it('rejects an excluded editor upload extension as a client error', async () => {
+        await withDir(
+            async ({ path: tempPath }) => {
+                const { config, h5pEditor, temporaryStorage } =
+                    createH5PEditor(tempPath);
+                config.contentWhitelist = 'png';
+                const data = await readFile(
+                    'test/data/sample-content/content/earth.jpg'
+                );
+                const store = vi.spyOn(temporaryStorage, 'saveFile');
+                await expect(
+                    h5pEditor.saveContentFile(
+                        undefined,
+                        { name: 'image', type: 'image' },
+                        {
+                            name: 'sample.jpg',
+                            mimetype: 'image/jpeg',
+                            data,
+                            size: data.length
+                        },
+                        new User()
+                    )
+                ).rejects.toMatchObject({
+                    errorId: 'not-in-whitelist',
+                    httpStatusCode: 400,
+                    replacements: {
+                        filename: 'sample.jpg',
+                        'files-allowed': 'png'
+                    }
+                });
+                expect(store).not.toHaveBeenCalled();
+            },
+            { keep: false, unsafeCleanup: true }
+        );
+    });
+
     it('stores content files for unsaved content and returns it', async () => {
         await withDir(
             async ({ path: tempDirPath }) => {
