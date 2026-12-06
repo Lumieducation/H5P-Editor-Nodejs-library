@@ -1,4 +1,4 @@
-import { Writable, Readable } from 'stream';
+import { finished, Readable, Writable } from 'stream';
 import yazl from 'yazl';
 
 import DependencyGetter from './DependencyGetter';
@@ -20,6 +20,76 @@ import { generalizedSanitizeFilename } from './implementation/utils';
 import { LaissezFairePermissionSystem } from './implementation/LaissezFairePermissionSystem';
 
 const log = new Logger('PackageExporter');
+type AddEntry = (stream: Readable, filename: string) => void;
+
+/** Queue ZIP entries and leave successful output completion to the caller. */
+async function writeZip(
+    destination: Writable,
+    populate: (add: AddEntry) => Promise<void>
+): Promise<void> {
+    const zip = new yazl.ZipFile();
+    const output = zip.outputStream as Readable;
+    const sources = new Set<Readable>();
+    let failure: Error;
+    let handedOff = false;
+    let rejectSetup: (error: Error) => void;
+    const setupFailure = new Promise<never>((_, reject) => {
+        rejectSetup = reject;
+    });
+
+    function abort(error: Error): void {
+        if (failure) return;
+        failure = error;
+        output.unpipe(destination);
+        output.destroy();
+        for (const source of sources) source.destroy();
+        if (handedOff) {
+            destination.destroy(error);
+        } else {
+            // The caller still owns a writable response when setup rejects.
+            stopWatchingDestination();
+            rejectSetup(error);
+        }
+    }
+
+    const stopWatchingDestination = finished(
+        destination,
+        { readable: false },
+        (error) => {
+            stopWatchingDestination();
+            if (error) abort(error);
+        }
+    );
+    zip.on('error', abort);
+    output.on('error', abort);
+    output.pipe(destination);
+
+    function add(stream: Readable, filename: string): void {
+        // yazl pipes supplied streams but does not forward their errors.
+        const stopWatching = finished(stream, { writable: false }, (error) => {
+            stopWatching();
+            if (error) zip.emit('error', error);
+            sources.delete(stream);
+        });
+        if (failure) {
+            // An outstanding storage lookup can resolve after cancellation.
+            stream.destroy();
+            throw failure;
+        }
+        sources.add(stream);
+        zip.addReadStream(stream, filename);
+    }
+
+    try {
+        await Promise.race([populate(add), setupFailure]);
+        zip.end();
+        if (failure) throw failure;
+        handedOff = true;
+    } catch (error) {
+        abort(error);
+        throw failure;
+    }
+}
 
 /**
  * Offers functionality to create .h5p files from content that is stored in the
@@ -68,7 +138,8 @@ export default class PackageExporter {
      * the writeable has been finished. If you outputStream is directly piped to
      * a download that's not an issue, but if you do something else with this
      * stream, you have to wait for the piping to finish by subscribing to the
-     * 'finish' event of the stream!
+     * 'finish' event of the stream. Observe 'error' as well: if reading an
+     * entry fails after setup, the destination is destroyed with that error.
      *
      * @param contentId The contentId for which the package should be created.
      * @param outputStream The stream that the package is written to (e.g. the
@@ -81,10 +152,6 @@ export default class PackageExporter {
     ): Promise<void> {
         log.info(`creating package for ${contentId}`);
         await this.checkPermission(contentId, user);
-
-        // create zip files
-        const outputZipFile = new yazl.ZipFile();
-        outputZipFile.outputStream.pipe(outputStream);
 
         // get content data
         const parameters = await this.contentStorage.getParameters(
@@ -105,24 +172,13 @@ export default class PackageExporter {
             this.maxContentPathLength
         );
 
-        // add json files
         const contentStream = await this.createContentFileStream(parameters);
-        outputZipFile.addReadStream(contentStream, 'content/content.json');
-        outputZipFile.addReadStream(metadataStream, 'h5p.json');
-
-        // add content file (= files in content directory)
-        await this.addContentFiles(
-            contentId,
-            user,
-            outputZipFile,
-            substitutions
-        );
-
-        // add library files
-        await this.addLibraryFiles(metadata, outputZipFile);
-
-        // signal the end of zip creation
-        outputZipFile.end();
+        await writeZip(outputStream, async (add) => {
+            add(contentStream, 'content/content.json');
+            add(metadataStream, 'h5p.json');
+            await this.addContentFiles(contentId, user, add, substitutions);
+            await this.addLibraryFiles(metadata, add);
+        });
     }
 
     /**
@@ -130,7 +186,7 @@ export default class PackageExporter {
      * include content.json!
      * @param contentId the contentId of the content
      * @param user the user who wants to export
-     * @param outputZipFile the file to write to
+     * @param add queues a readable file in the archive
      * @param pathSubstitutions list of unix (!) paths to files whose paths were
      * changed in the parameters; this means the paths in the zip file must
      * be changed accordingly
@@ -138,7 +194,7 @@ export default class PackageExporter {
     private async addContentFiles(
         contentId: ContentId,
         user: IUser,
-        outputZipFile: yazl.ZipFile,
+        add: AddEntry,
         pathSubstitutions: { [oldPath: string]: string }
     ): Promise<void> {
         log.info(`adding content files to ${contentId}`);
@@ -148,7 +204,7 @@ export default class PackageExporter {
         );
 
         for (const contentFile of contentFiles) {
-            outputZipFile.addReadStream(
+            add(
                 await this.contentStorage.getFileStream(
                     contentId,
                     contentFile,
@@ -168,7 +224,7 @@ export default class PackageExporter {
      */
     private async addLibraryFiles(
         metadata: IContentMetadata,
-        outputZipFile: yazl.ZipFile
+        add: AddEntry
     ): Promise<void> {
         log.info(`adding library files`);
         {
@@ -191,7 +247,7 @@ export default class PackageExporter {
             for (const dependency of dependencies) {
                 const files = await this.libraryManager.listFiles(dependency);
                 for (const file of files) {
-                    outputZipFile.addReadStream(
+                    add(
                         await this.libraryManager.getFileStream(
                             dependency,
                             file
