@@ -398,7 +398,8 @@ export class H5PEditorComponent extends HTMLElement {
         try {
             await addScripts(
                 editorModel.scripts,
-                document.getElementsByTagName('head')[0]
+                document.getElementsByTagName('head')[0],
+                true
             );
         } catch (error) {
             scriptLoadAlert.textContent =

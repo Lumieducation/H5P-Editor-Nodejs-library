@@ -26,11 +26,13 @@ const lock = new AsyncLock();
  * reusing a script that may have run without a dependency requires a reload.
  * @param scripts a list URLS to JavaScript files
  * @param target the element to which the scripts should be added.
+ * @param waitForDependencies preload scripts but only execute each one after its predecessors load.
  * @returns ignore the return value
  */
 export async function addScripts(
     scripts: string[],
-    target: HTMLElement
+    target: HTMLElement,
+    waitForDependencies = false
 ): Promise<any> {
     // We need to lock this function to avoid it being started nearly
     // simultaneously. This can happen if several instances of the web component
@@ -65,27 +67,43 @@ export async function addScripts(
             return tag;
         });
 
-        const loads = tags.map(
-            (tag, index) =>
-                new Promise<void>((resolve, reject) => {
-                    tag.onload = () => {
-                        tag.onerror = null;
-                        resolve();
-                    };
-                    tag.onerror = (event) => {
-                        // A failed fetch never executed and can be retried.
-                        tag.remove();
-                        // Later scripts may still execute after the error.
-                        // Replaying them could register their globals twice.
-                        for (const later of tags.slice(index + 1)) {
-                            later.dataset.h5pRequiresReload = 'true';
-                        }
-                        reject(event);
-                    };
-                    target.appendChild(tag);
-                })
-        );
-        await Promise.all(loads);
+        const load = (tag: HTMLScriptElement, index: number) =>
+            new Promise<void>((resolve, reject) => {
+                tag.onload = () => {
+                    tag.onerror = null;
+                    resolve();
+                };
+                tag.onerror = (event) => {
+                    tag.remove();
+                    // With parallel insertion, later tags may already have run.
+                    for (const later of tags.slice(index + 1)) {
+                        later.dataset.h5pRequiresReload = 'true';
+                    }
+                    reject(event);
+                };
+                target.appendChild(tag);
+            });
+
+        if (waitForDependencies) {
+            // Fetch ahead without executing widgets before their dependencies.
+            const preloads = tags.slice(1).map((tag) => {
+                const link = document.createElement('link');
+                link.rel = 'preload';
+                link.as = 'script';
+                link.href = tag.src;
+                target.appendChild(link);
+                return link;
+            });
+            try {
+                for (const [index, tag] of tags.entries()) {
+                    await load(tag, index);
+                }
+            } finally {
+                preloads.forEach((link) => link.remove());
+            }
+        } else {
+            await Promise.all(tags.map(load));
+        }
     } finally {
         release();
     }

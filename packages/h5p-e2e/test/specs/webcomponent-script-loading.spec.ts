@@ -3,7 +3,10 @@ import path from 'path';
 
 declare global {
     interface Window {
-        loadScripts: (urls: string[]) => Promise<void>;
+        loadScripts: (
+            urls: string[],
+            waitForDependencies?: boolean
+        ) => Promise<void>;
     }
 }
 
@@ -22,7 +25,7 @@ test.beforeEach(async ({ page }) => {
             contentType: 'text/html',
             body: `<script type="module">
                 import { addScripts } from '/loader.js';
-                window.loadScripts = (urls) => addScripts(urls, document.head);
+                window.loadScripts = (urls, waitForDependencies) => addScripts(urls, document.head, waitForDependencies);
             </script>`
         })
     );
@@ -111,4 +114,44 @@ test('retries a failed final script without reexecuting its successful prerequis
     await expect(page.locator('body')).toHaveAttribute('data-widget', 'ready');
     expect(coreRequests).toBe(1);
     expect(widgetRequests).toBe(2);
+});
+
+test('keeps editor widgets from running before a failed dependency is restored', async ({
+    page
+}) => {
+    let available = false;
+    await page.route('**/file-widget.js', (route) =>
+        route.fulfill({
+            status: available ? 200 : 503,
+            contentType: 'text/javascript',
+            body: available ? 'window.FileWidget = class {}' : ''
+        })
+    );
+    await page.route('**/image-widget.js', (route) =>
+        route.fulfill({
+            contentType: 'text/javascript',
+            body: `window.imageExecutions = (window.imageExecutions || 0) + 1;
+                   window.ImageWidget = class extends window.FileWidget {};`
+        })
+    );
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const loadEditor = () =>
+        page.evaluate(async () => {
+            try {
+                await window.loadScripts(
+                    ['/file-widget.js', '/image-widget.js'],
+                    true
+                );
+                return 'loaded';
+            } catch (error) {
+                return error instanceof Event ? error.type : String(error);
+            }
+        });
+
+    expect(await loadEditor()).toBe('error');
+    available = true;
+    expect(await loadEditor()).toBe('loaded');
+    expect(await page.evaluate(() => (window as any).imageExecutions)).toBe(1);
+    expect(errors).toEqual([]);
 });
