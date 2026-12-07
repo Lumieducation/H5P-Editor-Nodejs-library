@@ -156,6 +156,15 @@ export class H5PPlayerComponent extends HTMLElement {
         readOnlyState?: boolean
     ) => Promise<IPlayerModel>;
     private resizeObserver: ResizeObserver;
+    /**
+     * Incremented by each render, so that a render can tell it was superseded.
+     */
+    private renderId = 0;
+    /**
+     * Set when the content couldn't be shown or was torn down because the
+     * component wasn't on the page; it is rendered when the component is.
+     */
+    private mustRenderOnConnect = false;
     private root: HTMLElement;
     private h5pInstanceInternal: IH5PInstance;
     private h5pObjectInternal: IH5P;
@@ -248,41 +257,53 @@ export class H5PPlayerComponent extends HTMLElement {
      * Called when the component is added to the DOM.
      */
     connectedCallback(): void {
-        this.appendChild(H5PPlayerComponent.template.content.cloneNode(true));
-        this.root = this.querySelector('.h5p-player-component-root');
+        // When the component is moved, it is connected again and keeps the
+        // DOM it already has.
+        if (!this.root) {
+            this.appendChild(
+                H5PPlayerComponent.template.content.cloneNode(true)
+            );
+            this.root = this.querySelector('.h5p-player-component-root');
+        }
 
         // We must notify the H5P content inside the player that the size of the
         // component has changed. Otherwise some content types won't resize
         // properly.
-        this.resizeObserver = new ResizeObserver(() => {
-            if (window.H5P?.instances) {
-                window.H5P.instances.forEach((instance) => {
-                    instance.trigger('resize');
-                });
-            }
-        });
-        this.resizeObserver.observe(this);
+        if (!this.resizeObserver) {
+            this.resizeObserver = new ResizeObserver(() => {
+                if (window.H5P?.instances) {
+                    window.H5P.instances.forEach((instance) => {
+                        instance.trigger('resize');
+                    });
+                }
+            });
+            this.resizeObserver.observe(this);
+        }
+
+        if (this.mustRenderOnConnect) {
+            this.mustRenderOnConnect = false;
+            this.render(
+                this.contentId,
+                this.contextId,
+                this.asUserId,
+                this.readOnlyState
+            );
+        }
     }
 
     /**
      * Called when the component is removed from the DOM.
      */
     disconnectedCallback(): void {
-        this.retireCurrentInstance();
-        if (this.contentId) {
-            removeUnusedContent(this.contentId);
-        }
-        if (this.resizeObserver) {
-            this.resizeObserver.disconnect();
-            this.resizeObserver = null;
-        }
-        if (window.H5P?.externalDispatcher) {
-            window.H5P.externalDispatcher.off(
-                'initialized',
-                this.onContentInitialized
-            );
-            window.H5P.externalDispatcher.off('xAPI', this.onxAPI);
-        }
+        // Moving the component (e.g. appendChild to another parent) disconnects
+        // and connects it again synchronously: the content must keep running
+        // then. We only tear it down if the component is still disconnected
+        // once the current task is done.
+        queueMicrotask(() => {
+            if (!this.isConnected) {
+                this.tearDown();
+            }
+        });
     }
 
     /**
@@ -378,41 +399,28 @@ export class H5PPlayerComponent extends HTMLElement {
     }
 
     /**
-     * Called when any H5P content signals that it was initialized
+     * Called when any H5P content signals that it was initialized. Only used
+     * for iframe embeds, as div embeds are initialized synchronously by
+     * H5P.init (see render).
      */
     private onContentInitialized = (): void => {
-        const divMode = this.playerModel.embedTypes.includes('div');
-        this.h5pObject = divMode
-            ? window.H5P
-            : (
-                  document.getElementById(
-                      `h5p-iframe-${this.playerModel.contentId}`
-                  ) as HTMLIFrameElement
-              ).contentWindow.H5P;
-        this.h5pWindow = divMode
-            ? window
-            : (
-                  document.getElementById(
-                      `h5p-iframe-${this.playerModel.contentId}`
-                  ) as HTMLIFrameElement
-              ).contentWindow;
-        this.h5pInstance = this.h5pObject?.instances?.find(
+        // The iframe of this component, not the first one with this id in the
+        // document: several players can show the same content.
+        const h5pWindow: any =
+            this.root?.querySelector<HTMLIFrameElement>(
+                'iframe.h5p-iframe'
+            )?.contentWindow;
+        const h5pObject: IH5P = h5pWindow?.H5P;
+        const instance = h5pObject?.instances?.find(
             // H5P converts our string contentId into number, so we don't use ===
-            // eslint-disable-next-line eqeqeq
-            (i) => i.contentId == this.contentId
+            (i) => i.contentId == this.playerModel.contentId
         );
-        if (this.h5pInstance) {
-            this.dispatchEvent(
-                new CustomEvent('initialized', {
-                    detail: { contentId: this.contentId }
-                })
+        if (instance) {
+            window.H5P?.externalDispatcher?.off(
+                'initialized',
+                this.onContentInitialized
             );
-            if (window.H5P?.externalDispatcher) {
-                window.H5P.externalDispatcher.off(
-                    'initialized',
-                    this.onContentInitialized
-                );
-            }
+            this.contentInitialized(h5pObject, h5pWindow, instance);
         }
     };
 
@@ -437,12 +445,54 @@ export class H5PPlayerComponent extends HTMLElement {
     };
 
     /**
+     * Makes the instance H5P created for this component available and tells
+     * the host application about it.
+     */
+    private contentInitialized(
+        h5pObject: IH5P,
+        h5pWindow: any,
+        instance: IH5PInstance
+    ): void {
+        this.h5pObject = h5pObject;
+        this.h5pWindow = h5pWindow;
+        this.h5pInstance = instance;
+        this.dispatchEvent(
+            new CustomEvent('initialized', {
+                detail: { contentId: this.contentId }
+            })
+        );
+    }
+
+    /**
      * Stops the content currently displayed from saving its user state, as its
      * DOM is about to go away. See retireInstance for why that is needed.
      */
     private retireCurrentInstance(): void {
         retireInstance(this.h5pObject, this.h5pInstance);
         this.h5pInstance = undefined;
+    }
+
+    /**
+     * Stops the content of a component that was removed from the page. It is
+     * rendered again if the component is added back.
+     */
+    private tearDown(): void {
+        this.retireCurrentInstance();
+        this.mustRenderOnConnect = true;
+        if (this.contentId) {
+            removeUnusedContent(this.contentId);
+        }
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+            this.resizeObserver = null;
+        }
+        if (window.H5P?.externalDispatcher) {
+            window.H5P.externalDispatcher.off(
+                'initialized',
+                this.onContentInitialized
+            );
+            window.H5P.externalDispatcher.off('xAPI', this.onxAPI);
+        }
     }
 
     /**
@@ -458,20 +508,46 @@ export class H5PPlayerComponent extends HTMLElement {
         if (!this.loadContentCallback) {
             return;
         }
+
+        // Renders overlap when attributes change in quick succession, and the
+        // component can be removed while a render waits for the server or for
+        // scripts. Only the latest render of a connected component may touch
+        // the DOM and start H5P: content started on a detached root would keep
+        // saving its user state with nothing left to stop it.
+        this.renderId += 1;
+        const renderId = this.renderId;
+        const isCurrent = (): boolean => {
+            if (renderId !== this.renderId) {
+                return false;
+            }
+            if (!this.isConnected) {
+                this.mustRenderOnConnect = true;
+                return false;
+            }
+            return true;
+        };
+
         // Get data from H5P server
+        let playerModel: IPlayerModel;
         try {
-            console.log('readOnlyState', readOnlyState);
-            this.playerModel = await this.loadContentCallback(
+            playerModel = await this.loadContentCallback(
                 contentId,
                 contextId,
                 asUserId,
                 readOnlyState === 'true'
             );
         } catch (error) {
+            if (!isCurrent()) {
+                return;
+            }
             this.retireCurrentInstance();
             this.root.innerHTML = `<p>Error loading H5P content from server: ${error.message}</p>`;
             return;
         }
+        if (!isCurrent()) {
+            return;
+        }
+        this.playerModel = playerModel;
 
         // The content we're about to replace keeps saving its state unless we
         // stop it, see retireInstance.
@@ -490,56 +566,84 @@ export class H5PPlayerComponent extends HTMLElement {
         // We merge the H5P integration we received from the server with the one
         // that already exists in the window globally to allow for several H5P
         // content objects on a single page.
-        mergeH5PIntegration(
-            this.playerModel.integration,
-            this.playerModel.contentId
-        );
+        mergeH5PIntegration(playerModel.integration, playerModel.contentId);
 
         // The server has already told us which embed types are generally
         // acceptable for the content type, but we prefer div if possible to
         // avoid too many iframes.
-        if (this.playerModel.embedTypes.includes('div')) {
-            await this.renderDiv(this.playerModel);
+        const divMode = playerModel.embedTypes.includes('div');
+        if (divMode) {
+            addStylesheets(
+                playerModel.styles,
+                document.getElementsByTagName('head')[0]
+            );
+            await addScripts(
+                playerModel.scripts,
+                document.getElementsByTagName('head')[0]
+            );
         } else {
-            await this.renderIframe(this.playerModel);
+            // We don't need to load styles, as they are all loaded within the
+            // iframe.
+            await addScripts(
+                window.H5PIntegration.core.scripts,
+                document.getElementsByTagName('head')[0]
+            );
+        }
+        if (!isCurrent()) {
+            return;
+        }
+        if (divMode) {
+            this.renderDiv(playerModel);
+        } else {
+            this.renderIframe(playerModel);
         }
 
         // Initialize H5P with the component as root
         window.H5P.preventInit = false;
         if (window.H5P.externalDispatcher) {
-            window.H5P.externalDispatcher.on(
+            // detach listeners first to avoid having multiple listeners on the
+            // same content (can safely be done even if they haven't been
+            // attached before)
+            window.H5P.externalDispatcher.off(
                 'initialized',
-                this.onContentInitialized,
-                this
+                this.onContentInitialized
             );
-        }
-        window.H5P.preventInit = false;
-
-        if (window.H5P.externalDispatcher) {
-            // detach xAPI listener first to avoid having multiple listeners on the
-            // same content (can safely be done even if it hasn't been attached
-            // before)
             window.H5P.externalDispatcher.off('xAPI', this.onxAPI);
-            // attach xAPI listener
             window.H5P.externalDispatcher.on('xAPI', this.onxAPI);
+            if (!divMode) {
+                window.H5P.externalDispatcher.on(
+                    'initialized',
+                    this.onContentInitialized
+                );
+            }
         }
 
+        if (!divMode) {
+            window.H5P.init(this.root);
+            return;
+        }
+
+        // H5P.init creates the instances of div embeds synchronously and adds
+        // them to H5P.instances. The one created now is this component's,
+        // even if another player shows the same content.
+        const existingInstances = [...(window.H5P.instances ?? [])];
         window.H5P.init(this.root);
+        const instance = window.H5P.instances?.find(
+            (i) =>
+                !existingInstances.includes(i) &&
+                // H5P converts our string contentId into number, so we don't
+                // use ===
+                i.contentId == playerModel.contentId
+        );
+        if (instance) {
+            this.contentInitialized(window.H5P, window, instance);
+        }
     }
 
     /**
      * Creates a new DOM for the H5P using a div as container.
      */
-    private async renderDiv(playerModel: IPlayerModel): Promise<void> {
-        addStylesheets(
-            playerModel.styles,
-            document.getElementsByTagName('head')[0]
-        );
-        await addScripts(
-            playerModel.scripts,
-            document.getElementsByTagName('head')[0]
-        );
-
+    private renderDiv(playerModel: IPlayerModel): void {
         const h5pContainerDiv = document.createElement('div');
         h5pContainerDiv.className = 'h5p-iframe';
         this.root.appendChild(h5pContainerDiv);
@@ -554,14 +658,7 @@ export class H5PPlayerComponent extends HTMLElement {
      * Creates a new DOM for the H5P using an iframe as container.
      * @param {IPlayerModel} playerModel
      */
-    private async renderIframe(playerModel: IPlayerModel): Promise<void> {
-        // We don't need to load styles, as they are all loaded within the
-        // iframe.
-        await addScripts(
-            window.H5PIntegration.core.scripts,
-            document.getElementsByTagName('head')[0]
-        );
-
+    private renderIframe(playerModel: IPlayerModel): void {
         const h5pIFrameWrapper = document.createElement('div');
         h5pIFrameWrapper.className = `h5p-iframe-wrapper`;
         h5pIFrameWrapper.innerHTML = `<iframe id="h5p-iframe-${playerModel.contentId}"
