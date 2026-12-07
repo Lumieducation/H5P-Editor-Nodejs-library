@@ -1,6 +1,6 @@
 {
     "name": "@lumieducation/h5p-rest-example-client",
-    "version": "11.0.6",
+    "version": "11.0.7",
     "private": true,
     "dependencies": {
         "@fortawesome/fontawesome-svg-core": "7.3.1",
