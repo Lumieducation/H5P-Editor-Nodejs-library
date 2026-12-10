@@ -56,6 +56,39 @@ describe('S3TemporaryFileStorage', () => {
         await emptyAndDeleteBucket(s3, bucketName);
     });
 
+    it('retains the upstream HTTP status when an upload is rejected', async () => {
+        const missingBucket = new S3TemporaryFileStorage(s3, {
+            s3Bucket: `${bucketName}-missing`
+        });
+        await expect(
+            missingBucket.saveFile(
+                'sample.jpg',
+                createReadStream(stubImagePath),
+                stubUser,
+                new Date()
+            )
+        ).rejects.toMatchObject({
+            errorId: 's3-temporary-storage:s3-upload-error',
+            httpStatusCode: 500,
+            debugMessage: 'S3 returned HTTP 404'
+        });
+    });
+
+    it('keeps a local upload read failure free of upstream status', async () => {
+        await expect(
+            storage.saveFile(
+                'sample.jpg',
+                createReadStream(`${stubImagePath}.missing`),
+                stubUser,
+                new Date()
+            )
+        ).rejects.toMatchObject({
+            errorId: 's3-temporary-storage:s3-upload-error',
+            httpStatusCode: 500,
+            debugMessage: undefined
+        });
+    });
+
     it('adds files and returns stats and stream to them', async () => {
         const filename = 'testfile1.jpg';
         await expect(storage.fileExists(filename, stubUser)).resolves.toEqual(

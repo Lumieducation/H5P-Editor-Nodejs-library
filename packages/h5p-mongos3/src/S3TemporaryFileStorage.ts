@@ -257,14 +257,19 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
                 expiresAt: expirationTime
             };
         } catch (error) {
-            log.error(
-                `Error while uploading file "${filename}" to S3 storage: ${error.message}`
-            );
-            throw new H5pError(
-                `s3-temporary-storage:s3-upload-error`,
+            const status = error?.$metadata?.httpStatusCode;
+            const debugMessage =
+                Number.isInteger(status) && status >= 400 && status <= 599
+                    ? `S3 returned HTTP ${status}`
+                    : undefined;
+            const uploadError = new H5pError(
+                's3-temporary-storage:s3-upload-error',
                 { filename },
-                500
+                500,
+                debugMessage
             );
+            log.error(uploadError.message);
+            throw uploadError;
         }
     }
 
