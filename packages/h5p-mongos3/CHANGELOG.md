@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.10](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.9...v11.0.10) (2026-12-10)
+
+### Bug Fixes
+
+- **mongos3:** retain bounded HTTP status on temporary uploads ([#4721](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4721)) ([01bf48a](https://github.com/Lumieducation/H5P-Nodejs-library/commit/01bf48a46b26a4a6dc9faff579b6681e156642e5))
+
 ## [11.0.9](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.8...v11.0.9) (2026-12-10)
 
 ### Bug Fixes

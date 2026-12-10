@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.10](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.9...v11.0.10) (2026-12-10)
+
+**Note:** Version bump only for package @lumieducation/h5p-react
+
 ## [11.0.8](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.7...v11.0.8) (2026-12-07)
 
 **Note:** Version bump only for package @lumieducation/h5p-react

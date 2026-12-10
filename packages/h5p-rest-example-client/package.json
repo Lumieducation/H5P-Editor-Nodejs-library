@@ -1,19 +1,19 @@
 {
     "name": "@lumieducation/h5p-rest-example-client",
-    "version": "11.0.8",
+    "version": "11.0.10",
     "private": true,
     "dependencies": {
         "@fortawesome/fontawesome-svg-core": "7.3.1",
         "@fortawesome/free-solid-svg-icons": "7.3.1",
         "@fortawesome/react-fontawesome": "3.5.0",
-        "@lumieducation/h5p-react": "^11.0.8",
+        "@lumieducation/h5p-react": "^11.0.10",
         "bootstrap": "5.3.8",
         "react": "19.3.0",
         "react-bootstrap": "2.10.10",
         "react-dom": "19.3.0"
     },
     "devDependencies": {
-        "@lumieducation/h5p-server": "^11.0.6",
+        "@lumieducation/h5p-server": "^11.0.10",
         "@testing-library/react": "16.3.3",
         "@testing-library/user-event": "14.6.14",
         "@types/node": "25.9.12",
