@@ -271,7 +271,7 @@ jobs:
         runs-on: ubuntu-latest
         services:
             clamav:
-                image: clamav/clamav:1.5.4
+                image: clamav/clamav:1.5.5
                 ports:
                     - 3310:3310
         env:
@@ -334,7 +334,7 @@ jobs:
             # ERR_REQUIRE_ESM regression in the published packages.
             - uses: actions/setup-node@v4
               with:
-                  node-version: '22.12.0'
+                  node-version: '22.24.0'
             - uses: actions/download-artifact@v4
               with:
                   name: workspace
