@@ -234,6 +234,26 @@ describe('Express Ajax endpoint adapter', () => {
         }
     );
 
+    it('should require one file for an editor media upload', async () => {
+        const upload = () =>
+            supertest(app)
+                .post('/ajax?action=files')
+                .field('field', JSON.stringify({ type: 'image' }));
+        for (const request of [
+            upload(),
+            upload()
+                .attach('file', Buffer.from('one'), 'one.png')
+                .attach('file', Buffer.from('two'), 'two.png')
+        ]) {
+            const response = await request;
+            expect(response.status).toBe(400);
+            expect(response.body).toMatchObject({
+                success: false,
+                message: 'malformed-request'
+            });
+        }
+    });
+
     it('should return the list of installed libraries', async () => {
         await h5pEditor.packageImporter.installLibrariesFromPackage(
             path.resolve('test/data/validator/valid2.h5p')

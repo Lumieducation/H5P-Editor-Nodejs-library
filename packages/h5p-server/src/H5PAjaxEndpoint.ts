@@ -564,6 +564,13 @@ export default class H5PAjaxEndpoint {
                         400
                     );
                 }
+                if (typeof filesFile?.name !== 'string') {
+                    throw new H5pError(
+                        'malformed-request',
+                        { error: "Expected a single file in the 'file' field" },
+                        400
+                    );
+                }
                 // saveContentFile only uses save properties of field, so we
                 // don't need to validate it here.
                 return this.h5pEditor.saveContentFile(
