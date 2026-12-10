@@ -90,6 +90,33 @@ it.each([
     }
 );
 
+it('reports a truncated DEFLATE entry as an invalid package', async () => {
+    await withDir(
+        async ({ path: directory }) => {
+            const zip = new yazl.ZipFile();
+            zip.addBuffer(Buffer.from('{}'), 'content/content.json');
+            zip.end();
+            const archive = await buffer(zip.outputStream);
+            // Shorten the compressed stream without truncating the directory.
+            const centralHeader = archive.readUInt32LE(archive.length - 6);
+            const compressedSizeOffset = centralHeader + 20;
+            const compressedSize = archive.readUInt32LE(compressedSizeOffset);
+            archive.writeUInt32LE(compressedSize - 1, compressedSizeOffset);
+            const archivePath = path.join(directory, 'truncated-entry.h5p');
+            await writeFile(archivePath, archive);
+
+            await expect(
+                PackageImporter.extractPackage(archivePath, directory, options)
+            ).rejects.toMatchObject({
+                errorId: 'unable-to-unzip',
+                httpStatusCode: 400,
+                cause: { code: 'Z_BUF_ERROR' }
+            });
+        },
+        { unsafeCleanup: true }
+    );
+});
+
 it('reports a short decompressed entry as an invalid package', async () => {
     await withDir(
         async ({ path: directory }) => {
