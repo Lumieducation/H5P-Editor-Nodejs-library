@@ -50,7 +50,7 @@
         "@aws-sdk/client-s3": "^3.758.0",
         "@aws-sdk/lib-storage": "^3.758.0",
         "@lumieducation/h5p-server": "^11.0.6",
-        "mongodb": "7.6.0",
+        "mongodb": "7.8.0",
         "stream-buffers": "^3.0.2"
     },
     "main": "./build/index.js",
