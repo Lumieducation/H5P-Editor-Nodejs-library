@@ -665,6 +665,13 @@ export default class H5PAjaxEndpoint {
                 );
             }
             case 'library-upload': {
+                if (typeof libraryUploadFile?.name !== 'string') {
+                    throw new H5pError(
+                        'malformed-request',
+                        { error: "Expected a single file in the 'h5p' field" },
+                        400
+                    );
+                }
                 if (!libraryUploadFile.name.endsWith('.h5p')) {
                     throw new H5pError('missing-h5p-extension', {}, 400);
                 }

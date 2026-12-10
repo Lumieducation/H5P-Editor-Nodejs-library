@@ -427,6 +427,24 @@ describe('Express Ajax endpoint adapter', () => {
         expect(imageResult.status).toBe(404);
     });
 
+    it('should require a single H5P file for a library upload', async () => {
+        const upload = () => supertest(app).post('/ajax?action=library-upload');
+        const requests = [
+            upload().field('action', 'library-upload'),
+            upload()
+                .attach('h5p', Buffer.from('one'), 'one.h5p')
+                .attach('h5p', Buffer.from('two'), 'two.h5p')
+        ];
+        for (const request of requests) {
+            const response = await request;
+            expect(response.status).toBe(400);
+            expect(response.body).toMatchObject({
+                success: false,
+                message: 'malformed-request'
+            });
+        }
+    });
+
     it('should return the proper error message for validation errors when uploading H5P packages', async () => {
         const mockApp = supertest(app);
         const uploadResult = await mockApp
