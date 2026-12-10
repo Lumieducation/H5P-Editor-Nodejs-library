@@ -1,7 +1,7 @@
 {
     "name": "@lumieducation/h5p-examples",
     "private": "true",
-    "version": "11.0.6",
+    "version": "11.0.9",
     "description": "",
     "main": "build/express.js",
     "scripts": {
@@ -22,7 +22,7 @@
         "@lumieducation/h5p-clamav-scanner": "^11.0.6",
         "@lumieducation/h5p-express": "^11.0.6",
         "@lumieducation/h5p-html-exporter": "^11.0.6",
-        "@lumieducation/h5p-mongos3": "^11.0.6",
+        "@lumieducation/h5p-mongos3": "^11.0.9",
         "@lumieducation/h5p-redis-lock": "^11.0.6",
         "@lumieducation/h5p-server": "^11.0.6",
         "@lumieducation/h5p-svg-sanitizer": "^11.0.6",

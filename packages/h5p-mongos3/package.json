@@ -1,6 +1,6 @@
 {
     "name": "@lumieducation/h5p-mongos3",
-    "version": "11.0.6",
+    "version": "11.0.9",
     "engines": {
         "node": ">=22.12.0",
         "npm": ">=9.0.0"

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.0.9](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.8...v11.0.9) (2026-12-10)
+
+### Bug Fixes
+
+- **deps:** update dependency mongodb to v7.8.0 [security] ([#4718](https://github.com/Lumieducation/H5P-Nodejs-library/issues/4718)) ([672bc80](https://github.com/Lumieducation/H5P-Nodejs-library/commit/672bc80d688c8ca95b2ca9dae4e8f91018ceee83))
+
 ## [11.0.8](https://github.com/Lumieducation/H5P-Nodejs-library/compare/v11.0.7...v11.0.8) (2026-12-07)
 
 **Note:** Version bump only for package @lumieducation/h5p-monorepo
