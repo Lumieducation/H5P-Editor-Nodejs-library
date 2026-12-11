@@ -122,6 +122,9 @@ export default class PackageImporter {
                         if (
                             error?.source === readStream &&
                             (cause?.code === 'Z_DATA_ERROR' ||
+                                (cause?.code === 'Z_BUF_ERROR' &&
+                                    cause.message ===
+                                        'unexpected end of file') ||
                                 /^Not enough bytes in the stream\. Expected \d+, got only \d+\.$/.test(
                                     cause?.message
                                 ) ||
