@@ -7,6 +7,15 @@ const { generalizedSanitizeFilename } = utils;
 
 const log = new Logger('S3Utils');
 
+export function getS3UploadDebugMessage(error: {
+    $metadata?: { httpStatusCode?: number };
+}): string | undefined {
+    const status = error?.$metadata?.httpStatusCode;
+    return Number.isInteger(status) && status >= 400 && status <= 599
+        ? `S3 returned HTTP ${status}`
+        : undefined;
+}
+
 // A missing S3 key can produce a 403 when the caller cannot list the bucket.
 // Callers should keep inaccessible and missing files indistinguishable.
 export function isMissingOrInaccessibleHead(error: {
