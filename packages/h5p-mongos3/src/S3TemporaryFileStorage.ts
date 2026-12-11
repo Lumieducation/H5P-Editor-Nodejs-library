@@ -16,7 +16,8 @@ import {
 import {
     validateFilename,
     sanitizeFilename,
-    isMissingOrInaccessibleHead
+    isMissingOrInaccessibleHead,
+    getS3UploadDebugMessage
 } from './S3Utils';
 
 const log = new Logger('S3TemporaryFileStorage');
@@ -257,16 +258,11 @@ export default class S3TemporaryFileStorage implements ITemporaryFileStorage {
                 expiresAt: expirationTime
             };
         } catch (error) {
-            const status = error?.$metadata?.httpStatusCode;
-            const debugMessage =
-                Number.isInteger(status) && status >= 400 && status <= 599
-                    ? `S3 returned HTTP ${status}`
-                    : undefined;
             const uploadError = new H5pError(
                 's3-temporary-storage:s3-upload-error',
                 { filename },
                 500,
-                debugMessage
+                getS3UploadDebugMessage(error)
             );
             log.error(uploadError.message);
             throw uploadError;

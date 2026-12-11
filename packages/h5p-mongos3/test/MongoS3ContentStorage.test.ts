@@ -384,6 +384,39 @@ describe('MongoS3ContentStorage', () => {
         ).rejects.toMatchObject(missing);
     });
 
+    it('retains the upstream HTTP status on a rejected content upload', async () => {
+        const missingBucket = new MongoS3ContentStorage(s3, mongoCollection, {
+            s3Bucket: `${bucketName}-missing`
+        });
+        await expect(
+            missingBucket.addFile(
+                'example',
+                'sample.jpg',
+                createReadStream(stubImagePath),
+                stubUser
+            )
+        ).rejects.toMatchObject({
+            errorId: 'mongo-s3-content-storage:s3-upload-error',
+            httpStatusCode: 500,
+            debugMessage: 'S3 returned HTTP 404'
+        });
+    });
+
+    it('keeps a local content upload read failure free of upstream status', async () => {
+        await expect(
+            storage.addFile(
+                'example',
+                'sample.jpg',
+                createReadStream(`${stubImagePath}.missing`),
+                stubUser
+            )
+        ).rejects.toMatchObject({
+            errorId: 'mongo-s3-content-storage:s3-upload-error',
+            httpStatusCode: 500,
+            debugMessage: undefined
+        });
+    });
+
     it('preserves the S3 error when the content bucket is missing', async () => {
         await s3.deleteBucket({ Bucket: bucketName });
         await expect(

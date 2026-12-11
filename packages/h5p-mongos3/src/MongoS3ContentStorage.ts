@@ -20,7 +20,8 @@ import {
     validateFilename,
     sanitizeFilename,
     deleteObjects,
-    isMissingOrInaccessibleHead
+    isMissingOrInaccessibleHead,
+    getS3UploadDebugMessage
 } from './S3Utils';
 
 const log = new Logger('MongoS3ContentStorage');
@@ -208,14 +209,14 @@ export default class MongoS3ContentStorage implements IContentStorage {
                 }
             }).done();
         } catch (error) {
-            log.error(
-                `Error while uploading file "${filename}" to S3 storage: ${error.message}`
-            );
-            throw new H5pError(
-                `mongo-s3-content-storage:s3-upload-error`,
+            const uploadError = new H5pError(
+                'mongo-s3-content-storage:s3-upload-error',
                 { filename },
-                500
+                500,
+                getS3UploadDebugMessage(error)
             );
+            log.error(uploadError.message);
+            throw uploadError;
         }
     }
 
